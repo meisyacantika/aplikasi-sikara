@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'pembayaran.dart';
+import 'pencatatan_limbah.dart';
 import 'pickup.dart';
 
 /// Palet warna utama SIKARA sesuai panduan desain.
@@ -63,6 +64,12 @@ class _DashboardAdminPageState extends State<DashboardAdminPage> {
     }
   }
 
+  void _openCatatTab() {
+    setState(() {
+      _selectedNavIndex = 1;
+    });
+  }
+
   void _openPickupTab() {
     setState(() {
       _selectedNavIndex = 2;
@@ -87,17 +94,19 @@ class _DashboardAdminPageState extends State<DashboardAdminPage> {
             Expanded(
               child: _selectedNavIndex == 0
                   ? _buildDashboardContent()
-                  : _selectedNavIndex == 2
-                      ? PickupPage(
-                          onProceedToPayment: () {
-                            setState(() {
-                              _selectedNavIndex = 3;
-                            });
-                          },
-                        )
-                      : _selectedNavIndex == 3
-                          ? const PembayaranPage()
-                          : _buildTabPlaceholder(_selectedNavIndex),
+                  : _selectedNavIndex == 1
+                      ? const PencatatanLimbahPage()
+                      : _selectedNavIndex == 2
+                          ? PickupPage(
+                              onProceedToPayment: () {
+                                setState(() {
+                                  _selectedNavIndex = 3;
+                                });
+                              },
+                            )
+                          : _selectedNavIndex == 3
+                              ? const PembayaranPage()
+                              : _buildTabPlaceholder(_selectedNavIndex),
             ),
           ],
         ),
@@ -132,6 +141,7 @@ class _DashboardAdminPageState extends State<DashboardAdminPage> {
         const SizedBox(height: 20),
         _QuickActionsSection(
           onActionTap: _showActionInfo,
+          onCatatTap: _openCatatTab,
           onPickupTap: _openPickupTab,
         ),
         const SizedBox(height: 20),
@@ -1215,10 +1225,12 @@ class _MapPreviewPainter extends CustomPainter {
 
 class _QuickActionsSection extends StatelessWidget {
   final ValueChanged<String> onActionTap;
+  final VoidCallback onCatatTap;
   final VoidCallback onPickupTap;
 
   const _QuickActionsSection({
     required this.onActionTap,
+    required this.onCatatTap,
     required this.onPickupTap,
   });
 
@@ -1256,7 +1268,7 @@ class _QuickActionsSection extends StatelessWidget {
                 title: 'Timbang Upakara',
                 subtitle: 'Catat setoran krama',
                 isFeatured: true,
-                onTap: () => onActionTap('Membuka form Timbang Upakara...'),
+                onTap: onCatatTap,
               ),
             ),
             const SizedBox(width: 12),
