@@ -15,33 +15,55 @@ class _LoginPageState extends State<LoginPage> {
   static const Color soft = Color(0xFFF4F9F2);
   static const Color pageBackground = Color(0xFFF8FAF7);
 
-  final _formKey = GlobalKey<FormState>();
-  final _identifierController = TextEditingController();
-  final _passwordController = TextEditingController();
+  static const List<String> _emailOptions = [
+    'wargadesa@gmail.com',
+    'admindesa@gmail.com',
+    'mitra@gmail.com',
+  ];
 
-  bool _obscurePassword = true;
+  static const Map<String, String> _emailPasswordMap = {
+    'wargadesa@gmail.com': 'passwordwarga',
+    'admindesa@gmail.com': 'passwordadmin',
+    'mitra@gmail.com': 'passwordmitra',
+  };
+
+  static const List<String> _passwordOptions = [
+    'passwordwarga',
+    'passwordadmin',
+    'passwordmitra',
+  ];
+
+  final _formKey = GlobalKey<FormState>();
+
+  String _selectedEmail = 'wargadesa@gmail.com';
+  String _selectedPassword = 'passwordwarga';
   bool _rememberMe = false;
   bool _isLoading = false;
 
-  @override
-  void dispose() {
-    _identifierController.dispose();
-    _passwordController.dispose();
-    super.dispose();
+  void _onEmailSelected(String? value) {
+    if (value == null) return;
+    setState(() {
+      _selectedEmail = value;
+      _selectedPassword = _emailPasswordMap[value] ?? 'passwordwarga';
+    });
+  }
+
+  void _onPasswordSelected(String? value) {
+    if (value == null) return;
+    setState(() {
+      _selectedPassword = value;
+    });
   }
 
   void _login() {
     FocusScope.of(context).unfocus();
 
-    if (!_formKey.currentState!.validate()) return;
-
     // TODO: Hubungkan ke AuthService/API.
-    // Role Admin atau User sebaiknya ditentukan dari data akun di backend,
-    // bukan dipilih atau dipercaya dari aplikasi.
+    // Mode demo: sengaja belum bisa masuk meskipun tombol diklik.
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text(
-          'Form login valid. Hubungkan proses autentikasi untuk masuk.',
+          'Mode demo: belum bisa masuk. Hubungkan proses autentikasi untuk masuk.',
         ),
       ),
     );
@@ -141,54 +163,72 @@ class _LoginPageState extends State<LoginPage> {
         children: [
           _buildFieldLabel('Email atau Nomor HP'),
           const SizedBox(height: 7),
-          TextFormField(
-            controller: _identifierController,
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.next,
+          DropdownButtonFormField<String>(
+            value: _selectedEmail,
+            isExpanded: true,
+            icon: const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: Color(0xFF94A3B8),
+            ),
+            style: const TextStyle(
+              color: Color(0xFF94A3B8),
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
+            ),
+            items: _emailOptions
+                .map(
+                  (email) => DropdownMenuItem<String>(
+                    value: email,
+                    child: Text(
+                      email,
+                      style: const TextStyle(
+                        color: Color(0xFF94A3B8),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                )
+                .toList(),
+            onChanged: _onEmailSelected,
             decoration: _inputDecoration(
               hint: 'meisya.ubud@gmail.com / 08123456789',
             ),
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return 'Email atau nomor HP wajib diisi';
-              }
-              return null;
-            },
           ),
           const SizedBox(height: 18),
           _buildFieldLabel('Password'),
           const SizedBox(height: 7),
-          TextFormField(
-            controller: _passwordController,
-            obscureText: _obscurePassword,
-            textInputAction: TextInputAction.done,
-            onFieldSubmitted: (_) => _login(),
+          DropdownButtonFormField<String>(
+            value: _selectedPassword,
+            isExpanded: true,
+            icon: const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: Color(0xFF94A3B8),
+            ),
+            style: const TextStyle(
+              color: Color(0xFF94A3B8),
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
+            ),
+            items: _passwordOptions
+                .map(
+                  (password) => DropdownMenuItem<String>(
+                    value: password,
+                    child: Text(
+                      password,
+                      style: const TextStyle(
+                        color: Color(0xFF94A3B8),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                )
+                .toList(),
+            onChanged: _onPasswordSelected,
             decoration: _inputDecoration(
               hint: 'Masukkan password',
-              suffixIcon: IconButton(
-                tooltip: _obscurePassword
-                    ? 'Tampilkan password'
-                    : 'Sembunyikan password',
-                onPressed: () {
-                  setState(() {
-                    _obscurePassword = !_obscurePassword;
-                  });
-                },
-                icon: Icon(
-                  _obscurePassword
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
-                  color: const Color(0xFF94A3B8),
-                  size: 21,
-                ),
-              ),
             ),
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return 'Password wajib diisi';
-              }
-              return null;
-            },
           ),
           const SizedBox(height: 12),
           Row(
