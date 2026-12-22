@@ -10,9 +10,6 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   static const Color forest = Color(0xFF1A3A13);
   static const Color primary = Color(0xFF274D16);
-  static const Color light = Color(0xFFEAF3E7);
-  static const Color accent = Color(0xFF3E7B24);
-  static const Color soft = Color(0xFFF4F9F2);
   static const Color pageBackground = Color(0xFFF8FAF7);
 
   static const List<String> _emailOptions = [

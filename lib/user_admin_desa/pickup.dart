@@ -5,7 +5,12 @@ import 'dashboard_admin.dart';
 /// Halaman daftar & pemesanan penjemputan (Pickup) oleh Admin Desa.
 /// Dapat ditampilkan langsung di dalam [DashboardAdminPage] pada tab Pickup.
 class PickupPage extends StatefulWidget {
-  const PickupPage({super.key});
+  final VoidCallback? onProceedToPayment;
+
+  const PickupPage({
+    super.key,
+    this.onProceedToPayment,
+  });
 
   @override
   State<PickupPage> createState() => _PickupPageState();
@@ -223,6 +228,10 @@ class _PickupPageState extends State<PickupPage> {
           height: 52,
           child: ElevatedButton(
             onPressed: () {
+              if (widget.onProceedToPayment != null) {
+                widget.onProceedToPayment!();
+                return;
+              }
               _showMessage(
                 'Pesanan ${selectedFleet.ritaseLabel} (${selectedDate.label}) menuju pembayaran QRIS Desa.',
               );

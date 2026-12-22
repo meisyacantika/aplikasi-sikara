@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'pembayaran.dart';
 import 'pickup.dart';
 
 /// Palet warna utama SIKARA sesuai panduan desain.
@@ -87,8 +88,16 @@ class _DashboardAdminPageState extends State<DashboardAdminPage> {
               child: _selectedNavIndex == 0
                   ? _buildDashboardContent()
                   : _selectedNavIndex == 2
-                      ? const PickupPage()
-                      : _buildTabPlaceholder(_selectedNavIndex),
+                      ? PickupPage(
+                          onProceedToPayment: () {
+                            setState(() {
+                              _selectedNavIndex = 3;
+                            });
+                          },
+                        )
+                      : _selectedNavIndex == 3
+                          ? const PembayaranPage()
+                          : _buildTabPlaceholder(_selectedNavIndex),
             ),
           ],
         ),
