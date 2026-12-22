@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'auth/login_page.dart';
 import 'auth/splash_screen.dart';
+import 'user_admin_desa/dashboard_admin.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,11 +22,17 @@ class SikaraApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF274D16),
           primary: const Color(0xFF274D16),
-          surface: const Color(0xFFFAFDF8),
+          secondary: const Color(0xFF4C8A2C),
+          tertiary: const Color(0xFFEBF5E7),
+          onSurface: const Color(0xFF1F2923),
+          surface: const Color(0xFFF3F8F1),
         ),
       ),
       home: const SplashScreen(),
-      routes: {'/login': (context) => const LoginPage()},
+      routes: {
+        '/login': (context) => const LoginPage(),
+        '/dashboard-admin': (context) => const DashboardAdminPage(),
+      },
     );
   }
 }

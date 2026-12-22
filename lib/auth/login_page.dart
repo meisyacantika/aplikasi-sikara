@@ -58,21 +58,26 @@ class _LoginPageState extends State<LoginPage> {
   void _login() {
     FocusScope.of(context).unfocus();
 
-    // TODO: Hubungkan ke AuthService/API.
-    // Mode demo: sengaja belum bisa masuk meskipun tombol diklik.
+    if (_selectedEmail == 'admindesa@gmail.com' &&
+        _selectedPassword == 'passwordadmin') {
+      Navigator.of(context).pushReplacementNamed('/dashboard-admin');
+      return;
+    }
+
+    // Mode demo untuk warga & mitra (belum diarahkan ke halaman lain).
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-          'Mode demo: belum bisa masuk. Hubungkan proses autentikasi untuk masuk.',
+          'Mode demo: halaman untuk $_selectedEmail belum dihubungkan.',
         ),
       ),
     );
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -85,9 +90,7 @@ class _LoginPageState extends State<LoginPage> {
             return SingleChildScrollView(
               padding: EdgeInsets.zero,
               child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight,
-                ),
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: IntrinsicHeight(
                   child: Column(
                     children: [
@@ -121,11 +124,8 @@ class _LoginPageState extends State<LoginPage> {
             child: Image.network(
               'https://lh3.googleusercontent.com/aida-public/AB6AXuB_Q-Xe6o7S-uN1xj3hE6xLJk73ZpE6e0Lvgbg-XtQ7exOMP-fEI3jrDNXXI1O2e-7ZyIvMUt91KeLhJjl8Cow9t9EsCpspClTW_Z0hCLu_ZzIM7dE3jPKQiUrYu0gvm3bxjkVUYMeqFGTPYbU38pzy2Ej0tWNLaZjvicXacKEUcF4pNZq6MMzsD2_zeEaT8bvJ0z7-9y8jb_XswD9YWoBfDQTb90ActioKrk0COSGLVUCQCmh2IFGxQ2Q_pwRqpxMuCA',
               fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) => const Icon(
-                Icons.eco_rounded,
-                color: primary,
-                size: 65,
-              ),
+              errorBuilder: (context, error, stackTrace) =>
+                  const Icon(Icons.eco_rounded, color: primary, size: 65),
             ),
           ),
           const SizedBox(height: 8),
@@ -226,9 +226,7 @@ class _LoginPageState extends State<LoginPage> {
                 )
                 .toList(),
             onChanged: _onPasswordSelected,
-            decoration: _inputDecoration(
-              hint: 'Masukkan password',
-            ),
+            decoration: _inputDecoration(hint: 'Masukkan password'),
           ),
           const SizedBox(height: 12),
           Row(
@@ -276,9 +274,8 @@ class _LoginPageState extends State<LoginPage> {
                 ),
               ),
               TextButton(
-                onPressed: () => _showMessage(
-                  'Fitur lupa password akan dihubungkan nanti.',
-                ),
+                onPressed: () =>
+                    _showMessage('Fitur lupa password akan dihubungkan nanti.'),
                 style: TextButton.styleFrom(
                   foregroundColor: primary,
                   padding: EdgeInsets.zero,
@@ -287,10 +284,7 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 child: const Text(
                   'Lupa password?',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
                 ),
               ),
             ],
@@ -360,9 +354,7 @@ class _LoginPageState extends State<LoginPage> {
           SizedBox(
             height: 50,
             child: OutlinedButton(
-              onPressed: () => _showMessage(
-                'Login Google belum dihubungkan.',
-              ),
+              onPressed: () => _showMessage('Login Google belum dihubungkan.'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xFF334155),
                 backgroundColor: Colors.white,
@@ -378,10 +370,7 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(width: 11),
                   const Text(
                     'Masuk dengan Google',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                   ),
                 ],
               ),
@@ -393,15 +382,11 @@ class _LoginPageState extends State<LoginPage> {
             children: [
               const Text(
                 'Belum punya akun? ',
-                style: TextStyle(
-                  color: Color(0xFF475569),
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: Color(0xFF475569), fontSize: 14),
               ),
               GestureDetector(
-                onTap: () => _showMessage(
-                  'Halaman pendaftaran akan dihubungkan nanti.',
-                ),
+                onTap: () =>
+                    _showMessage('Halaman pendaftaran akan dihubungkan nanti.'),
                 child: const Text(
                   'Daftar Sekarang',
                   style: TextStyle(
@@ -429,22 +414,13 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  InputDecoration _inputDecoration({
-    required String hint,
-    Widget? suffixIcon,
-  }) {
+  InputDecoration _inputDecoration({required String hint, Widget? suffixIcon}) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(
-        color: Color(0xFF94A3B8),
-        fontSize: 13,
-      ),
+      hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
       filled: true,
       fillColor: const Color(0xFFF7FBF6),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 16,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       suffixIcon: suffixIcon,
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -498,17 +474,13 @@ class _LoginPageState extends State<LoginPage> {
                 const TextSpan(text: 'Dengan masuk, Anda menyetujui '),
                 TextSpan(
                   text: 'Ketentuan Penggunaan',
-                  style: const TextStyle(
-                    decoration: TextDecoration.underline,
-                  ),
+                  style: const TextStyle(decoration: TextDecoration.underline),
                   recognizer: null,
                 ),
                 const TextSpan(text: ' dan '),
                 const TextSpan(
                   text: 'Kebijakan Privasi',
-                  style: TextStyle(
-                    decoration: TextDecoration.underline,
-                  ),
+                  style: TextStyle(decoration: TextDecoration.underline),
                 ),
                 const TextSpan(text: ' SIKARA.'),
               ],
