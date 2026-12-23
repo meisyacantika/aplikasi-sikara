@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'auth/login_page.dart';
 import 'auth/splash_screen.dart';
 import 'user_admin_desa/dashboard_admin.dart';
+import 'user_mitra/profile.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,6 +33,8 @@ class SikaraApp extends StatelessWidget {
       routes: {
         '/login': (context) => const LoginPage(),
         '/dashboard-admin': (context) => const DashboardAdminPage(),
+        '/dashboard-mitra': (context) =>
+            const MitraProfilePage(initialIndex: 1),
       },
     );
   }

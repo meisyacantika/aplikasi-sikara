@@ -61,7 +61,13 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
-    // Mode demo untuk warga & mitra (belum diarahkan ke halaman lain).
+    if (_selectedEmail == 'mitra@gmail.com' &&
+        _selectedPassword == 'passwordmitra') {
+      Navigator.of(context).pushReplacementNamed('/dashboard-mitra');
+      return;
+    }
+
+    // Mode demo untuk warga (belum diarahkan ke halaman lain).
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
