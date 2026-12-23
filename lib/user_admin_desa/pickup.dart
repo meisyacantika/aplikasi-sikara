@@ -47,7 +47,7 @@ class _PickupPageState extends State<PickupPage> {
       label: 'Hari Ini',
       subLabel: 'Sore 16:00',
       sessionTitle: 'Sore: 16:00 – 17:30 WITA',
-      sessionNote: 'Pengangkutan cepat sebelum depo ditutup malam',
+      sessionNote: 'Pengangkutan cepat sebelum titik kumpul ditutup malam',
     ),
     _DateOption(
       label: 'Besok',
@@ -95,7 +95,7 @@ class _PickupPageState extends State<PickupPage> {
     super.initState();
     _notesController = TextEditingController(
       text:
-          'Akses masuk lewat gang samping wantilan, kunci gerbang depo dipegang pecalang jaga (Pak Wayan).',
+          'Akses masuk lewat gang samping wantilan, kunci gerbang titik kumpul dipegang pecalang jaga (Pak Wayan).',
     );
   }
 
@@ -193,8 +193,6 @@ class _PickupPageState extends State<PickupPage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
       children: [
-        const _PickupHeroBanner(),
-        const SizedBox(height: 14),
         const _DepoLocationCard(),
         const SizedBox(height: 14),
         _FleetSelectionCard(
@@ -290,112 +288,6 @@ class _PickupPageState extends State<PickupPage> {
   }
 }
 
-class _PickupHeroBanner extends StatelessWidget {
-  const _PickupHeroBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            SikaraColors.primary,
-            Color(0xFF3A7021),
-            SikaraColors.secondary,
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: SikaraColors.primary.withValues(alpha: 0.22),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: SikaraColors.badgeBright,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Icon(
-              Icons.local_shipping_outlined,
-              color: SikaraColors.primary,
-              size: 26,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.circle,
-                        size: 7,
-                        color: SikaraColors.badgeBright,
-                      ),
-                      SizedBox(width: 5),
-                      Text(
-                        'PESAN RITASE',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Penjemputan Sampah Upakara',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 21,
-                    height: 1.15,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Pengangkutan limbah dari Balai Banjar menuju fasilitas komposter / TPS3R resmi.',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.88),
-                    fontSize: 12,
-                    height: 1.4,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _DepoLocationCard extends StatelessWidget {
   const _DepoLocationCard();
 
@@ -417,7 +309,7 @@ class _DepoLocationCard extends StatelessWidget {
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
-                  'Lokasi Depo & Muatan',
+                  'Lokasi Titik Kumpul & Muatan',
                   style: TextStyle(
                     color: SikaraColors.neutral,
                     fontSize: 15,
@@ -479,7 +371,7 @@ class _DepoLocationCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Depo Balai Banjar Taman',
+                        'Titik Kumpul Balai Banjar Taman',
                         style: TextStyle(
                           color: SikaraColors.neutral,
                           fontSize: 13.5,
@@ -640,7 +532,7 @@ class _DepoLocationCard extends StatelessWidget {
                       ),
                       children: [
                         TextSpan(
-                          text: 'Kapasitas depo penampungan telah mencapai ',
+                          text: 'Kapasitas titik kumpul telah mencapai ',
                         ),
                         TextSpan(
                           text: '85%',
