@@ -10,47 +10,71 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   static const Color forest = Color(0xFF1A3A13);
   static const Color primary = Color(0xFF274D16);
-  static const Color light = Color(0xFFEAF3E7);
-  static const Color accent = Color(0xFF3E7B24);
-  static const Color soft = Color(0xFFF4F9F2);
   static const Color pageBackground = Color(0xFFF8FAF7);
 
-  final _formKey = GlobalKey<FormState>();
-  final _identifierController = TextEditingController();
-  final _passwordController = TextEditingController();
+  static const List<String> _emailOptions = [
+    'wargadesa@gmail.com',
+    'admindesa@gmail.com',
+    'mitra@gmail.com',
+  ];
 
-  bool _obscurePassword = true;
+  static const Map<String, String> _emailPasswordMap = {
+    'wargadesa@gmail.com': 'passwordwarga',
+    'admindesa@gmail.com': 'passwordadmin',
+    'mitra@gmail.com': 'passwordmitra',
+  };
+
+  static const List<String> _passwordOptions = [
+    'passwordwarga',
+    'passwordadmin',
+    'passwordmitra',
+  ];
+
+  final _formKey = GlobalKey<FormState>();
+
+  String _selectedEmail = 'wargadesa@gmail.com';
+  String _selectedPassword = 'passwordwarga';
   bool _rememberMe = false;
   bool _isLoading = false;
 
-  @override
-  void dispose() {
-    _identifierController.dispose();
-    _passwordController.dispose();
-    super.dispose();
+  void _onEmailSelected(String? value) {
+    if (value == null) return;
+    setState(() {
+      _selectedEmail = value;
+      _selectedPassword = _emailPasswordMap[value] ?? 'passwordwarga';
+    });
+  }
+
+  void _onPasswordSelected(String? value) {
+    if (value == null) return;
+    setState(() {
+      _selectedPassword = value;
+    });
   }
 
   void _login() {
     FocusScope.of(context).unfocus();
 
-    if (!_formKey.currentState!.validate()) return;
+    if (_selectedEmail == 'admindesa@gmail.com' &&
+        _selectedPassword == 'passwordadmin') {
+      Navigator.of(context).pushReplacementNamed('/dashboard-admin');
+      return;
+    }
 
-    // TODO: Hubungkan ke AuthService/API.
-    // Role Admin atau User sebaiknya ditentukan dari data akun di backend,
-    // bukan dipilih atau dipercaya dari aplikasi.
+    // Mode demo untuk warga & mitra (belum diarahkan ke halaman lain).
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-          'Form login valid. Hubungkan proses autentikasi untuk masuk.',
+          'Mode demo: halaman untuk $_selectedEmail belum dihubungkan.',
         ),
       ),
     );
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -63,9 +87,7 @@ class _LoginPageState extends State<LoginPage> {
             return SingleChildScrollView(
               padding: EdgeInsets.zero,
               child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight,
-                ),
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: IntrinsicHeight(
                   child: Column(
                     children: [
@@ -99,11 +121,8 @@ class _LoginPageState extends State<LoginPage> {
             child: Image.network(
               'https://lh3.googleusercontent.com/aida-public/AB6AXuB_Q-Xe6o7S-uN1xj3hE6xLJk73ZpE6e0Lvgbg-XtQ7exOMP-fEI3jrDNXXI1O2e-7ZyIvMUt91KeLhJjl8Cow9t9EsCpspClTW_Z0hCLu_ZzIM7dE3jPKQiUrYu0gvm3bxjkVUYMeqFGTPYbU38pzy2Ej0tWNLaZjvicXacKEUcF4pNZq6MMzsD2_zeEaT8bvJ0z7-9y8jb_XswD9YWoBfDQTb90ActioKrk0COSGLVUCQCmh2IFGxQ2Q_pwRqpxMuCA',
               fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) => const Icon(
-                Icons.eco_rounded,
-                color: primary,
-                size: 65,
-              ),
+              errorBuilder: (context, error, stackTrace) =>
+                  const Icon(Icons.eco_rounded, color: primary, size: 65),
             ),
           ),
           const SizedBox(height: 8),
@@ -141,54 +160,70 @@ class _LoginPageState extends State<LoginPage> {
         children: [
           _buildFieldLabel('Email atau Nomor HP'),
           const SizedBox(height: 7),
-          TextFormField(
-            controller: _identifierController,
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.next,
+          DropdownButtonFormField<String>(
+            value: _selectedEmail,
+            isExpanded: true,
+            icon: const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: Color(0xFF94A3B8),
+            ),
+            style: const TextStyle(
+              color: Color(0xFF94A3B8),
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
+            ),
+            items: _emailOptions
+                .map(
+                  (email) => DropdownMenuItem<String>(
+                    value: email,
+                    child: Text(
+                      email,
+                      style: const TextStyle(
+                        color: Color(0xFF94A3B8),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                )
+                .toList(),
+            onChanged: _onEmailSelected,
             decoration: _inputDecoration(
               hint: 'meisya.ubud@gmail.com / 08123456789',
             ),
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return 'Email atau nomor HP wajib diisi';
-              }
-              return null;
-            },
           ),
           const SizedBox(height: 18),
           _buildFieldLabel('Password'),
           const SizedBox(height: 7),
-          TextFormField(
-            controller: _passwordController,
-            obscureText: _obscurePassword,
-            textInputAction: TextInputAction.done,
-            onFieldSubmitted: (_) => _login(),
-            decoration: _inputDecoration(
-              hint: 'Masukkan password',
-              suffixIcon: IconButton(
-                tooltip: _obscurePassword
-                    ? 'Tampilkan password'
-                    : 'Sembunyikan password',
-                onPressed: () {
-                  setState(() {
-                    _obscurePassword = !_obscurePassword;
-                  });
-                },
-                icon: Icon(
-                  _obscurePassword
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
-                  color: const Color(0xFF94A3B8),
-                  size: 21,
-                ),
-              ),
+          DropdownButtonFormField<String>(
+            value: _selectedPassword,
+            isExpanded: true,
+            icon: const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: Color(0xFF94A3B8),
             ),
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return 'Password wajib diisi';
-              }
-              return null;
-            },
+            style: const TextStyle(
+              color: Color(0xFF94A3B8),
+              fontSize: 13,
+              fontWeight: FontWeight.w400,
+            ),
+            items: _passwordOptions
+                .map(
+                  (password) => DropdownMenuItem<String>(
+                    value: password,
+                    child: Text(
+                      password,
+                      style: const TextStyle(
+                        color: Color(0xFF94A3B8),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                )
+                .toList(),
+            onChanged: _onPasswordSelected,
+            decoration: _inputDecoration(hint: 'Masukkan password'),
           ),
           const SizedBox(height: 12),
           Row(
@@ -236,9 +271,8 @@ class _LoginPageState extends State<LoginPage> {
                 ),
               ),
               TextButton(
-                onPressed: () => _showMessage(
-                  'Fitur lupa password akan dihubungkan nanti.',
-                ),
+                onPressed: () =>
+                    _showMessage('Fitur lupa password akan dihubungkan nanti.'),
                 style: TextButton.styleFrom(
                   foregroundColor: primary,
                   padding: EdgeInsets.zero,
@@ -247,10 +281,7 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 child: const Text(
                   'Lupa password?',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
                 ),
               ),
             ],
@@ -320,9 +351,7 @@ class _LoginPageState extends State<LoginPage> {
           SizedBox(
             height: 50,
             child: OutlinedButton(
-              onPressed: () => _showMessage(
-                'Login Google belum dihubungkan.',
-              ),
+              onPressed: () => _showMessage('Login Google belum dihubungkan.'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xFF334155),
                 backgroundColor: Colors.white,
@@ -338,10 +367,7 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(width: 11),
                   const Text(
                     'Masuk dengan Google',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
                   ),
                 ],
               ),
@@ -353,15 +379,11 @@ class _LoginPageState extends State<LoginPage> {
             children: [
               const Text(
                 'Belum punya akun? ',
-                style: TextStyle(
-                  color: Color(0xFF475569),
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: Color(0xFF475569), fontSize: 14),
               ),
               GestureDetector(
-                onTap: () => _showMessage(
-                  'Halaman pendaftaran akan dihubungkan nanti.',
-                ),
+                onTap: () =>
+                    _showMessage('Halaman pendaftaran akan dihubungkan nanti.'),
                 child: const Text(
                   'Daftar Sekarang',
                   style: TextStyle(
@@ -389,22 +411,13 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  InputDecoration _inputDecoration({
-    required String hint,
-    Widget? suffixIcon,
-  }) {
+  InputDecoration _inputDecoration({required String hint, Widget? suffixIcon}) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(
-        color: Color(0xFF94A3B8),
-        fontSize: 13,
-      ),
+      hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
       filled: true,
       fillColor: const Color(0xFFF7FBF6),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 16,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       suffixIcon: suffixIcon,
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -458,17 +471,13 @@ class _LoginPageState extends State<LoginPage> {
                 const TextSpan(text: 'Dengan masuk, Anda menyetujui '),
                 TextSpan(
                   text: 'Ketentuan Penggunaan',
-                  style: const TextStyle(
-                    decoration: TextDecoration.underline,
-                  ),
+                  style: const TextStyle(decoration: TextDecoration.underline),
                   recognizer: null,
                 ),
                 const TextSpan(text: ' dan '),
                 const TextSpan(
                   text: 'Kebijakan Privasi',
-                  style: TextStyle(
-                    decoration: TextDecoration.underline,
-                  ),
+                  style: TextStyle(decoration: TextDecoration.underline),
                 ),
                 const TextSpan(text: ' SIKARA.'),
               ],
