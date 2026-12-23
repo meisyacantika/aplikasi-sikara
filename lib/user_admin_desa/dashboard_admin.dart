@@ -70,22 +70,22 @@ class _DashboardAdminPageState extends State<DashboardAdminPage> {
               child: _selectedNavIndex == 0
                   ? _buildDashboardContent()
                   : _selectedNavIndex == 1
-                      ? const PencatatanLimbahPage()
-                      : _selectedNavIndex == 2
-                          ? PickupPage(
-                              onProceedToPayment: () {
-                                setState(() {
-                                  _selectedNavIndex = 3;
-                                });
-                              },
-                            )
-                          : _selectedNavIndex == 3
-                              ? const PembayaranPage()
-                              : AdminTabPlaceholder(
-                                  index: _selectedNavIndex,
-                                  onBackToDashboard: () =>
-                                      setState(() => _selectedNavIndex = 0),
-                                ),
+                  ? const PencatatanLimbahPage()
+                  : _selectedNavIndex == 2
+                  ? PickupPage(
+                      onProceedToPayment: () {
+                        setState(() {
+                          _selectedNavIndex = 3;
+                        });
+                      },
+                    )
+                  : _selectedNavIndex == 3
+                  ? const PembayaranPage()
+                  : AdminTabPlaceholder(
+                      index: _selectedNavIndex,
+                      onBackToDashboard: () =>
+                          setState(() => _selectedNavIndex = 0),
+                    ),
             ),
           ],
         ),
@@ -123,9 +123,8 @@ class _DashboardAdminPageState extends State<DashboardAdminPage> {
         ),
         const SizedBox(height: 20),
         RecentDepositsCard(
-          onSeeAllTap: () => _showActionInfo(
-            'Menampilkan seluruh riwayat setoran di balai.',
-          ),
+          onSeeAllTap: () =>
+              _showActionInfo('Menampilkan seluruh riwayat setoran di balai.'),
         ),
         const SizedBox(height: 16),
         const PalemahanQuoteCard(),

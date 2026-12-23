@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'beranda_krama_page.dart';
-import 'widgets/warga_bottom_nav.dart';
 
 class PoinLestariPage extends StatefulWidget {
   final bool showBottomNav;
