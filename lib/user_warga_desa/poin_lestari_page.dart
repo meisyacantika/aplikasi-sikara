@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 
 import 'beranda_krama_page.dart';
+import 'state/warga_state.dart';
+import 'widgets/warga_bottom_nav.dart';
 
 class PoinLestariPage extends StatefulWidget {
   final bool showBottomNav;
   final ValueChanged<int>? onNavigateToTab;
+  final WargaSessionState? wargaState;
 
   const PoinLestariPage({
     super.key,
-    this.showBottomNav = false,
+    this.showBottomNav = true,
     this.onNavigateToTab,
+    this.wargaState,
   });
 
   @override
@@ -22,8 +26,16 @@ class _PoinLestariPageState extends State<PoinLestariPage> {
   final Color background = const Color(0xFFF1FCF3);
   final Color lightGreen = const Color(0xFFEBF7ED);
 
-  int currentPoints = 1250;
+  int _localPoints = 1250;
+  final int _localEarned = 1650;
+  int _localSpent = 400;
   String selectedFilter = 'Semua';
+
+  int get _points => widget.wargaState?.currentPoints ?? _localPoints;
+  int get _earned => widget.wargaState?.earnedTotal ?? _localEarned;
+  int get _spent => widget.wargaState?.spentTotal ?? _localSpent;
+  List<Map<String, dynamic>> get _txList =>
+      widget.wargaState?.transactions ?? transactions;
 
   void _handleTabTap(int index) {
     if (widget.onNavigateToTab != null) {
@@ -111,9 +123,10 @@ class _PoinLestariPageState extends State<PoinLestariPage> {
   ];
 
   List<Map<String, dynamic>> get filteredTransactions {
-    if (selectedFilter == 'Semua') return transactions;
+    final source = _txList;
+    if (selectedFilter == 'Semua') return source;
 
-    return transactions.where((item) {
+    return source.where((item) {
       if (selectedFilter == 'Masuk') {
         return item['type'] == 'Masuk';
       }
@@ -131,7 +144,7 @@ class _PoinLestariPageState extends State<PoinLestariPage> {
   void redeemReward(Map<String, dynamic> reward) {
     final int cost = reward['points'];
 
-    if (currentPoints < cost) {
+    if (_points < cost) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Poin Anda tidak mencukupi untuk item ini.'),
@@ -158,7 +171,7 @@ class _PoinLestariPageState extends State<PoinLestariPage> {
             ),
             const SizedBox(height: 5),
             Text(
-              'Saldo setelah ditukar: ${formatPoints(currentPoints - cost)} poin',
+              'Saldo setelah ditukar: ${formatPoints(_points - cost)} poin',
             ),
           ],
         ),
@@ -173,19 +186,23 @@ class _PoinLestariPageState extends State<PoinLestariPage> {
               foregroundColor: Colors.white,
             ),
             onPressed: () {
-              setState(() {
-                currentPoints -= cost;
-
-                transactions.insert(0, {
-                  'name': 'Tukar ${reward['name']}',
-                  'location': 'Koperasi Banjar Taman',
-                  'date': 'Baru saja',
-                  'points': -cost,
-                  'type': 'Penukaran',
-                  'status': 'Menunggu Pengambilan',
-                  'icon': Icons.shopping_cart_checkout,
+              if (widget.wargaState != null) {
+                widget.wargaState!.redeemReward(reward);
+              } else {
+                setState(() {
+                  _localPoints -= cost;
+                  _localSpent += cost;
+                  transactions.insert(0, {
+                    'name': 'Tukar ${reward['name']}',
+                    'location': 'Koperasi Banjar Taman',
+                    'date': 'Baru saja',
+                    'points': -cost,
+                    'type': 'Penukaran',
+                    'status': 'Menunggu Pengambilan',
+                    'icon': Icons.shopping_cart_checkout,
+                  });
                 });
-              });
+              }
 
               Navigator.pop(dialogContext);
 
@@ -216,7 +233,7 @@ class _PoinLestariPageState extends State<PoinLestariPage> {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: primary.withOpacity(0.1),
+                color: primary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(Icons.person, color: primary, size: 28),
@@ -277,7 +294,15 @@ class _PoinLestariPageState extends State<PoinLestariPage> {
           Stack(
             children: [
               IconButton(
-                onPressed: () {},
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Poin Lestari berlaku selamanya dan dapat ditukar kapan saja.',
+                      ),
+                    ),
+                  );
+                },
                 icon: const Icon(Icons.notifications_outlined),
               ),
               Positioned(
@@ -314,7 +339,7 @@ class _PoinLestariPageState extends State<PoinLestariPage> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: primary.withOpacity(0.15),
+            color: primary.withValues(alpha: 0.15),
             blurRadius: 15,
             offset: const Offset(0, 6),
           ),
@@ -371,7 +396,7 @@ class _PoinLestariPageState extends State<PoinLestariPage> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                formatPoints(currentPoints),
+                formatPoints(_points),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 36,
@@ -396,13 +421,13 @@ class _PoinLestariPageState extends State<PoinLestariPage> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.10),
+              color: Colors.white.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Row(
               children: [
-                _balanceItem('Diperoleh', '+1.650'),
-                _balanceItem('Digunakan', '-400'),
+                _balanceItem('Diperoleh', '+${formatPoints(_earned)}'),
+                _balanceItem('Digunakan', '-${formatPoints(_spent)}'),
                 _balanceItem('Kedaluwarsa', 'Selamanya'),
               ],
             ),
@@ -502,9 +527,63 @@ class _PoinLestariPageState extends State<PoinLestariPage> {
         if (title == 'Tukar Poin Desa')
           TextButton(
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Semua katalog hadiah ditampilkan.'),
+              showModalBottomSheet<void>(
+                context: context,
+                backgroundColor: Colors.white,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                ),
+                builder: (sheetContext) => SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Semua Katalog Penukaran Poin',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        for (final reward in rewards)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: CircleAvatar(
+                              backgroundColor: lightGreen,
+                              child: Icon(
+                                reward['icon'] as IconData,
+                                color: primary,
+                              ),
+                            ),
+                            title: Text(
+                              reward['name'] as String,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            subtitle: Text(
+                              '${formatPoints(reward['points'] as int)} Poin',
+                              style: TextStyle(color: secondary, fontSize: 12),
+                            ),
+                            trailing: ElevatedButton(
+                              onPressed: () {
+                                Navigator.pop(sheetContext);
+                                redeemReward(reward);
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: primary,
+                                foregroundColor: Colors.white,
+                              ),
+                              child: const Text('Tukar'),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
               );
             },
@@ -528,7 +607,7 @@ class _PoinLestariPageState extends State<PoinLestariPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        boxShadow: [BoxShadow(color: primary.withOpacity(0.05), blurRadius: 8)],
+        boxShadow: [BoxShadow(color: primary.withValues(alpha: 0.05), blurRadius: 8)],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -651,7 +730,7 @@ class _PoinLestariPageState extends State<PoinLestariPage> {
                   boxShadow: selected
                       ? [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
+                            color: Colors.black.withValues(alpha: 0.05),
                             blurRadius: 4,
                           ),
                         ]
@@ -687,7 +766,7 @@ class _PoinLestariPageState extends State<PoinLestariPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(13),
-        boxShadow: [BoxShadow(color: primary.withOpacity(0.04), blurRadius: 8)],
+        boxShadow: [BoxShadow(color: primary.withValues(alpha: 0.04), blurRadius: 8)],
       ),
       child: Row(
         children: [
@@ -800,74 +879,12 @@ class _PoinLestariPageState extends State<PoinLestariPage> {
     return Column(children: items.map(buildTransaction).toList());
   }
 
-  Widget buildBottomNavigation() {
-    final items = [
-      {'icon': Icons.home, 'label': 'Beranda'},
-      {'icon': Icons.map, 'label': 'Peta'},
-      {'icon': Icons.eco, 'label': 'Setor'},
-      {'icon': Icons.stars, 'label': 'Poin'},
-      {'icon': Icons.account_circle, 'label': 'Profil'},
-    ];
-
-    return Container(
-      padding: const EdgeInsets.only(top: 10, bottom: 8),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: primary.withOpacity(0.08),
-            blurRadius: 15,
-            offset: const Offset(0, -3),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(items.length, (index) {
-          final active = index == 3;
-
-          return GestureDetector(
-            onTap: () {},
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: active ? 42 : 42,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: active
-                        ? const Color(0xFFAFF589).withOpacity(0.5)
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Icon(
-                    items[index]['icon'] as IconData,
-                    color: active ? primary : Colors.black54,
-                    size: 23,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  items[index]['label'] as String,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: active ? primary : Colors.black54,
-                    fontWeight: active ? FontWeight.bold : FontWeight.normal,
-                  ),
-                ),
-              ],
-            ),
-          );
-        }),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: background,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             buildHeader(),
@@ -888,7 +905,7 @@ class _PoinLestariPageState extends State<PoinLestariPage> {
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: rewards.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 12),
+                        separatorBuilder: (_, _) => const SizedBox(width: 12),
                         itemBuilder: (context, index) =>
                             buildRewardCard(rewards[index]),
                       ),
@@ -924,10 +941,12 @@ class _PoinLestariPageState extends State<PoinLestariPage> {
                 ),
               ),
             ),
-            if (widget.showBottomNav) buildBottomNavigation(),
           ],
         ),
       ),
+      bottomNavigationBar: widget.showBottomNav
+          ? WargaBottomNavBar(selectedIndex: 3, onTap: _handleTabTap)
+          : null,
     );
   }
 }

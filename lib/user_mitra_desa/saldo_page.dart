@@ -1,33 +1,75 @@
 import 'package:flutter/material.dart';
 
+import '../core/utils/formatters.dart';
+import 'beranda_mitra_page.dart';
+import 'state/mitra_state.dart';
+import 'widgets/mitra_bottom_nav.dart';
+import 'widgets/mitra_header.dart';
+
 class SaldoPage extends StatefulWidget {
-  const SaldoPage({super.key});
+  final bool showBottomNav;
+  final ValueChanged<int>? onNavigateToTab;
+  final MitraSessionState? mitraState;
+
+  const SaldoPage({
+    super.key,
+    this.showBottomNav = true,
+    this.onNavigateToTab,
+    this.mitraState,
+  });
 
   @override
   State<SaldoPage> createState() => _SaldoPageState();
 }
 
 class _SaldoPageState extends State<SaldoPage> {
-  static const Color surface = Color(0xFFF1FCF3);
-  static const Color white = Color(0xFFFFFFFF);
-  static const Color primary = Color(0xFF103602);
-  static const Color primaryContainer = Color(0xFF274D16);
-  static const Color secondary = Color(0xFF2F6B0E);
-  static const Color secondaryContainer = Color(0xFFAFF589);
-  static const Color surfaceLow = Color(0xFFEBF7ED);
-  static const Color surfaceContainer = Color(0xFFE5F1E7);
-  static const Color surfaceHigh = Color(0xFFE0EBE2);
-  static const Color onSurface = Color(0xFF141E18);
-  static const Color onSurfaceVariant = Color(0xFF43493D);
-  static const Color outline = Color(0xFF73796C);
+  static const Color surface = MitraColors.surface;
+  static const Color white = MitraColors.white;
+  static const Color primary = MitraColors.primary;
+  static const Color primaryContainer = MitraColors.primaryContainer;
+  static const Color secondary = MitraColors.secondary;
+  static const Color secondaryContainer = MitraColors.secondaryContainer;
+  static const Color surfaceLow = MitraColors.surfaceLow;
+  static const Color surfaceContainer = MitraColors.surfaceContainer;
+  static const Color surfaceHigh = MitraColors.surfaceHigh;
+  static const Color onSurface = MitraColors.onSurface;
+  static const Color onSurfaceVariant = MitraColors.muted;
 
   bool showWithdrawMessage = false;
+  int _lastWithdrawnAmount = 1850000;
+  int _localBalance = 1850000;
+
+  int get _balance => widget.mitraState?.currentBalance ?? _localBalance;
+
+  void _handleTabTap(int index) {
+    if (widget.onNavigateToTab != null) {
+      widget.onNavigateToTab!(index);
+      return;
+    }
+    if (index == 3) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => BerandaMitraPage(initialTab: index)),
+    );
+  }
 
   final String profileImage =
       'https://lh3.googleusercontent.com/aida/ALJJyrBGcw53KjwdjKNu1-TcKEc_xDUp4Hhw4jGJGj6N7WCFmzG2dS-hbd87N6SjzTYNf-ZqnRXdAYCPgzJBNnrojJ1aS77v-EoaIkQtF5Ioyrfsz-j7DFZX9WJ1_InMQdoHC_Gh68U-7QqndKlHo4EJUPqmQFWjMiOyrmDcVJItQU3jYYm3eHRWydWDV7NQsSLvzIN7_0jCNnT6S8TEIPKr4UQ3Lpnbw3wiOMgjTwTBweQF5JXfUiOhKw0CP5Q';
 
   void withdraw() {
+    if (_balance <= 0) {
+      showMessage('Tidak ada saldo yang tersedia untuk dicairkan.');
+      return;
+    }
+
+    final amount = widget.mitraState != null
+        ? widget.mitraState!.withdrawAll()
+        : _balance;
+    if (widget.mitraState == null) {
+      _localBalance = 0;
+    }
+
     setState(() {
+      _lastWithdrawnAmount = amount;
       showWithdrawMessage = true;
     });
 
@@ -40,6 +82,67 @@ class _SaldoPageState extends State<SaldoPage> {
     });
   }
 
+  void _showAllTransactions() {
+    final txs = widget.mitraState?.transactions ?? const [];
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Riwayat Mutasi Saldo Mitra',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 12),
+              for (final tx in txs)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(
+                    backgroundColor: (tx['isIncome'] as bool)
+                        ? secondaryContainer
+                        : surfaceContainer,
+                    child: Icon(
+                      (tx['isIncome'] as bool)
+                          ? Icons.arrow_downward
+                          : Icons.arrow_upward,
+                      color: primary,
+                      size: 18,
+                    ),
+                  ),
+                  title: Text(
+                    tx['title'] as String,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  subtitle: Text(
+                    '${tx['date']} • ${tx['status']}',
+                    style: const TextStyle(fontSize: 11),
+                  ),
+                  trailing: Text(
+                    tx['amount'] as String,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: (tx['isIncome'] as bool) ? secondary : onSurface,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   void showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
@@ -47,109 +150,13 @@ class _SaldoPageState extends State<SaldoPage> {
   }
 
   Widget header() {
-    return Container(
-      height: 64,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: white.withOpacity(0.96),
-        boxShadow: [
-          BoxShadow(
-            color: primaryContainer.withOpacity(0.06),
-            blurRadius: 20,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: surfaceContainer,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: primaryContainer.withOpacity(0.12),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: const Icon(Icons.eco, color: primary, size: 22),
-          ),
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: secondaryContainer,
-                  borderRadius: BorderRadius.circular(30),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(Icons.circle, color: secondary, size: 8),
-                    SizedBox(width: 6),
-                    Text(
-                      'Siap Angkut',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: Color(0xFF357215),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Stack(
-                children: [
-                  IconButton(
-                    onPressed: () {
-                      showMessage('Belum ada notifikasi baru.');
-                    },
-                    icon: const Icon(
-                      Icons.notifications_none,
-                      color: onSurfaceVariant,
-                      size: 24,
-                    ),
-                  ),
-                  Positioned(
-                    top: 10,
-                    right: 10,
-                    child: Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFBA1A1A),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: white, width: 1.5),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(width: 5),
-              ClipOval(
-                child: Image.network(
-                  profileImage,
-                  width: 32,
-                  height: 32,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const CircleAvatar(
-                    backgroundColor: surfaceHigh,
-                    child: Icon(Icons.person, color: primary),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+    return MitraHeaderBar(
+      leadingIcon: Icons.eco,
+      isOperationalActive: widget.mitraState?.isOpActive ?? true,
+      showNotificationDot: widget.mitraState?.showNewRequest ?? true,
+      avatarImageUrl: profileImage,
+      onNotificationTap: () => showMessage('Belum ada notifikasi baru.'),
+      onProfileTap: () => _handleTabTap(4),
     );
   }
 
@@ -162,7 +169,7 @@ class _SaldoPageState extends State<SaldoPage> {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: primaryContainer.withOpacity(0.22),
+            color: primaryContainer.withValues(alpha: 0.22),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
@@ -177,7 +184,7 @@ class _SaldoPageState extends State<SaldoPage> {
               width: 145,
               height: 145,
               decoration: BoxDecoration(
-                color: primaryContainer.withOpacity(0.6),
+                color: primaryContainer.withValues(alpha: 0.6),
                 shape: BoxShape.circle,
               ),
             ),
@@ -189,7 +196,7 @@ class _SaldoPageState extends State<SaldoPage> {
               width: 110,
               height: 110,
               decoration: BoxDecoration(
-                color: white.withOpacity(0.05),
+                color: white.withValues(alpha: 0.05),
                 shape: BoxShape.circle,
               ),
             ),
@@ -240,9 +247,9 @@ class _SaldoPageState extends State<SaldoPage> {
                 ],
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Rp 1.850.000',
-                style: TextStyle(
+              Text(
+                formatRupiah(_balance),
+                style: const TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.w800,
                   color: white,
@@ -305,7 +312,7 @@ class _SaldoPageState extends State<SaldoPage> {
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: primaryContainer.withOpacity(0.07),
+                  color: primaryContainer.withValues(alpha: 0.07),
                   blurRadius: 16,
                   offset: const Offset(0, 4),
                 ),
@@ -450,7 +457,7 @@ class _SaldoPageState extends State<SaldoPage> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: primaryContainer.withOpacity(0.06),
+            color: primaryContainer.withValues(alpha: 0.06),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -463,7 +470,7 @@ class _SaldoPageState extends State<SaldoPage> {
             height: 40,
             decoration: BoxDecoration(
               color: isIncome
-                  ? secondaryContainer.withOpacity(0.6)
+                  ? secondaryContainer.withValues(alpha: 0.6)
                   : surfaceContainer,
               shape: BoxShape.circle,
             ),
@@ -515,7 +522,7 @@ class _SaldoPageState extends State<SaldoPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
                   color: isIncome
-                      ? secondaryContainer.withOpacity(0.7)
+                      ? secondaryContainer.withValues(alpha: 0.7)
                       : surfaceHigh,
                   borderRadius: BorderRadius.circular(30),
                 ),
@@ -550,20 +557,20 @@ class _SaldoPageState extends State<SaldoPage> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.15),
+            color: Colors.black.withValues(alpha: 0.15),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: const Row(
+      child: Row(
         children: [
-          Icon(Icons.check_circle, color: Color(0xFFA6D38D), size: 22),
-          SizedBox(width: 10),
+          const Icon(Icons.check_circle, color: Color(0xFFA6D38D), size: 22),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Permintaan pencairan Rp 1.850.000 ke BPD Bali •••• 4821 sedang diproses.',
-              style: TextStyle(
+              'Permintaan pencairan ${formatRupiah(_lastWithdrawnAmount)} ke BPD Bali •••• 4821 sedang diproses.',
+              style: const TextStyle(
                 color: Color(0xFFE8F4EA),
                 fontSize: 12,
                 height: 1.4,
@@ -575,110 +582,7 @@ class _SaldoPageState extends State<SaldoPage> {
     );
   }
 
-  Widget bottomNavigation() {
-    return Container(
-      decoration: BoxDecoration(
-        color: white.withOpacity(0.97),
-        boxShadow: [
-          BoxShadow(
-            color: primaryContainer.withOpacity(0.08),
-            blurRadius: 24,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 64,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              navItem(Icons.home_outlined, 'Beranda'),
-              navItem(Icons.assignment_outlined, 'Permintaan', badge: '4'),
-              navItem(Icons.event_available, 'Jadwal'),
-              navItem(Icons.account_balance_wallet, 'Saldo', active: true),
-              navItem(Icons.storefront_outlined, 'Profil'),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 
-  Widget navItem(
-    IconData icon,
-    String label, {
-    bool active = false,
-    String? badge,
-  }) {
-    return InkWell(
-      onTap: () {
-        if (!active) {
-          showMessage('Membuka halaman $label...');
-        }
-      },
-      child: SizedBox(
-        width: 68,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                if (active)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: secondaryContainer,
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    child: Icon(icon, color: const Color(0xFF357215), size: 20),
-                  )
-                else
-                  Icon(icon, color: onSurfaceVariant, size: 24),
-                if (badge != null)
-                  Positioned(
-                    top: -5,
-                    right: -9,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 5,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: primaryContainer,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        badge,
-                        style: const TextStyle(
-                          color: white,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                color: active ? primary : onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -705,9 +609,7 @@ class _SaldoPageState extends State<SaldoPage> {
                           icon: Icons.receipt_long,
                           title: 'Riwayat Pembayaran',
                           subtitle: 'Lihat semua mutasi',
-                          onTap: () {
-                            showMessage('Membuka riwayat pembayaran...');
-                          },
+                          onTap: _showAllTransactions,
                         ),
                         const SizedBox(width: 14),
                         quickAction(
@@ -756,9 +658,7 @@ class _SaldoPageState extends State<SaldoPage> {
                           ),
                         ),
                         TextButton(
-                          onPressed: () {
-                            showMessage('Menampilkan semua transaksi...');
-                          },
+                          onPressed: _showAllTransactions,
                           child: const Text(
                             'Lihat Semua',
                             style: TextStyle(
@@ -774,30 +674,29 @@ class _SaldoPageState extends State<SaldoPage> {
 
                     Column(
                       children: [
-                        transactionItem(
-                          icon: Icons.arrow_downward,
-                          title: 'Ritase Banjar Tebesaya',
-                          date: 'Hari ini, 11:20 WITA',
-                          amount: '+Rp 200.000',
-                          status: 'Lunas',
-                        ),
-                        const SizedBox(height: 10),
-                        transactionItem(
-                          icon: Icons.arrow_downward,
-                          title: 'Ritase Banjar Padangtegal',
-                          date: 'Kemarin',
-                          amount: '+Rp 250.000',
-                          status: 'Lunas',
-                        ),
-                        const SizedBox(height: 10),
-                        transactionItem(
-                          icon: Icons.arrow_upward,
-                          title: 'Pencairan ke BPD Bali',
-                          date: '24 Sep 2026',
-                          amount: '-Rp 1.500.000',
-                          status: 'Berhasil',
-                          isIncome: false,
-                        ),
+                        for (int i = 0;
+                            i <
+                                (widget.mitraState?.transactions.length ?? 0);
+                            i++) ...[
+                          transactionItem(
+                            icon: (widget.mitraState!.transactions[i]['isIncome']
+                                    as bool)
+                                ? Icons.arrow_downward
+                                : Icons.arrow_upward,
+                            title: widget.mitraState!.transactions[i]['title']
+                                as String,
+                            date: widget.mitraState!.transactions[i]['date']
+                                as String,
+                            amount: widget.mitraState!.transactions[i]['amount']
+                                as String,
+                            status: widget.mitraState!.transactions[i]['status']
+                                as String,
+                            isIncome: widget.mitraState!
+                                .transactions[i]['isIncome'] as bool,
+                          ),
+                          if (i != widget.mitraState!.transactions.length - 1)
+                            const SizedBox(height: 10),
+                        ],
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -810,7 +709,9 @@ class _SaldoPageState extends State<SaldoPage> {
           ],
         ),
       ),
-      bottomNavigationBar: bottomNavigation(),
+      bottomNavigationBar: widget.showBottomNav
+          ? MitraBottomNavBar(selectedIndex: 3, onTap: _handleTabTap)
+          : null,
     );
   }
 }

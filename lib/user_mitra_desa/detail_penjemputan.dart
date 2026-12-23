@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 
+import 'state/mitra_state.dart';
+import 'widgets/mitra_bottom_nav.dart';
+
 class DetailPenjemputanPage extends StatefulWidget {
   const DetailPenjemputanPage({super.key});
 
@@ -9,18 +12,18 @@ class DetailPenjemputanPage extends StatefulWidget {
 }
 
 class _DetailPenjemputanPageState extends State<DetailPenjemputanPage> {
-  static const Color surface = Color(0xFFF1FCF3);
-  static const Color white = Color(0xFFFFFFFF);
-  static const Color primary = Color(0xFF103602);
-  static const Color primaryContainer = Color(0xFF274D16);
-  static const Color secondary = Color(0xFF2F6B0E);
-  static const Color secondaryContainer = Color(0xFFAFF589);
-  static const Color surfaceLow = Color(0xFFEBF7ED);
-  static const Color surfaceContainer = Color(0xFFE5F1E7);
-  static const Color surfaceHigh = Color(0xFFE0EBE2);
-  static const Color onSurface = Color(0xFF141E18);
-  static const Color onSurfaceVariant = Color(0xFF43493D);
-  static const Color outline = Color(0xFF73796C);
+  static const Color surface = MitraColors.surface;
+  static const Color white = MitraColors.white;
+  static const Color primary = MitraColors.primary;
+  static const Color primaryContainer = MitraColors.primaryContainer;
+  static const Color secondary = MitraColors.secondary;
+  static const Color secondaryContainer = MitraColors.secondaryContainer;
+  static const Color surfaceLow = MitraColors.surfaceLow;
+  static const Color surfaceContainer = MitraColors.surfaceContainer;
+  static const Color surfaceHigh = MitraColors.surfaceHigh;
+  static const Color onSurface = MitraColors.onSurface;
+  static const Color onSurfaceVariant = MitraColors.muted;
+  static const Color outline = MitraColors.outline;
 
   bool isConnecting = false;
   bool isNavigationActive = false;
@@ -70,7 +73,7 @@ class _DetailPenjemputanPageState extends State<DetailPenjemputanPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: primaryContainer.withOpacity(0.08),
+            color: primaryContainer.withValues(alpha: 0.08),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -131,10 +134,10 @@ class _DetailPenjemputanPageState extends State<DetailPenjemputanPage> {
       height: 64,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: white.withOpacity(0.96),
+        color: white.withValues(alpha: 0.96),
         boxShadow: [
           BoxShadow(
-            color: primaryContainer.withOpacity(0.06),
+            color: primaryContainer.withValues(alpha: 0.06),
             blurRadius: 20,
             offset: const Offset(0, 4),
           ),
@@ -168,7 +171,7 @@ class _DetailPenjemputanPageState extends State<DetailPenjemputanPage> {
               width: 34,
               height: 34,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const CircleAvatar(
+              errorBuilder: (_, _, _) => const CircleAvatar(
                 backgroundColor: surfaceHigh,
                 child: Icon(Icons.person, color: primary),
               ),
@@ -179,7 +182,14 @@ class _DetailPenjemputanPageState extends State<DetailPenjemputanPage> {
     );
   }
 
+  DetailPenjemputanArgs get _args {
+    final arg = ModalRoute.of(context)?.settings.arguments;
+    if (arg is DetailPenjemputanArgs) return arg;
+    return const DetailPenjemputanArgs();
+  }
+
   Widget statusSection() {
+    final args = _args;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -201,9 +211,9 @@ class _DetailPenjemputanPageState extends State<DetailPenjemputanPage> {
                 ),
               ),
               const SizedBox(width: 7),
-              const Text(
-                'Terkonfirmasi • Menunggu Keberangkatan',
-                style: TextStyle(
+              Text(
+                args.statusText,
+                style: const TextStyle(
                   fontSize: 12,
                   color: Color(0xFF357215),
                   fontWeight: FontWeight.w600,
@@ -216,16 +226,16 @@ class _DetailPenjemputanPageState extends State<DetailPenjemputanPage> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              '#PKP-20260927-003',
-              style: TextStyle(
+            Text(
+              args.orderNumber,
+              style: const TextStyle(
                 color: primary,
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.8,
               ),
             ),
-            bodyText('Banjar Taman, Ubud', size: 11),
+            bodyText(args.banjarShort, size: 11),
           ],
         ),
       ],
@@ -233,6 +243,7 @@ class _DetailPenjemputanPageState extends State<DetailPenjemputanPage> {
   }
 
   Widget locationCard() {
+    final args = _args;
     return card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -248,9 +259,9 @@ class _DetailPenjemputanPageState extends State<DetailPenjemputanPage> {
                   children: [
                     smallLabel('TITIK JEMPUT DEPO'),
                     const SizedBox(height: 4),
-                    const Text(
-                      'Depo Organik Balai Banjar Taman',
-                      style: TextStyle(
+                    Text(
+                      args.locationTitle,
+                      style: const TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.w700,
                         color: onSurface,
@@ -258,7 +269,7 @@ class _DetailPenjemputanPageState extends State<DetailPenjemputanPage> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    bodyText('Jl. Sriwedari No. 12, Ubud, Gianyar'),
+                    bodyText(args.address),
                   ],
                 ),
               ),
@@ -278,7 +289,7 @@ class _DetailPenjemputanPageState extends State<DetailPenjemputanPage> {
                   Image.network(
                     mapImage,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
+                    errorBuilder: (_, _, _) => Container(
                       color: surfaceHigh,
                       child: const Center(
                         child: Icon(
@@ -298,7 +309,7 @@ class _DetailPenjemputanPageState extends State<DetailPenjemputanPage> {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: white.withOpacity(0.95),
+                        color: white.withValues(alpha: 0.95),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
@@ -397,7 +408,7 @@ class _DetailPenjemputanPageState extends State<DetailPenjemputanPage> {
               Expanded(
                 child: _summaryBox(
                   title: 'Estimasi Total',
-                  value: '850 kg',
+                  value: _args.weightText,
                   subtitle: '~17 karung goni',
                   valueColor: primaryContainer,
                 ),
@@ -494,7 +505,7 @@ class _DetailPenjemputanPageState extends State<DetailPenjemputanPage> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: surfaceHigh.withOpacity(0.65),
+        color: surfaceHigh.withValues(alpha: 0.65),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -642,10 +653,10 @@ class _DetailPenjemputanPageState extends State<DetailPenjemputanPage> {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       decoration: BoxDecoration(
-        color: white.withOpacity(0.97),
+        color: white.withValues(alpha: 0.97),
         boxShadow: [
           BoxShadow(
-            color: primaryContainer.withOpacity(0.12),
+            color: primaryContainer.withValues(alpha: 0.12),
             blurRadius: 24,
             offset: const Offset(0, -4),
           ),
@@ -661,7 +672,7 @@ class _DetailPenjemputanPageState extends State<DetailPenjemputanPage> {
             style: ElevatedButton.styleFrom(
               backgroundColor: buttonColor,
               foregroundColor: white,
-              disabledBackgroundColor: primaryContainer.withOpacity(0.9),
+              disabledBackgroundColor: primaryContainer.withValues(alpha: 0.9),
               elevation: 3,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),

@@ -35,7 +35,7 @@ class _LoginPageState extends State<LoginPage> {
   String _selectedEmail = 'wargadesa@gmail.com';
   String _selectedPassword = 'passwordwarga';
   bool _rememberMe = false;
-  bool _isLoading = false;
+  final bool _isLoading = false;
 
   void _onEmailSelected(String? value) {
     if (value == null) return;
@@ -67,15 +67,13 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
-    if (_emailPasswordMap[_selectedEmail] != _selectedPassword) {
-      _showMessage('Email atau password tidak sesuai.');
+    if (_selectedEmail == 'mitra@gmail.com' &&
+        _selectedPassword == 'passwordmitra') {
+      Navigator.of(context).pushReplacementNamed('/beranda-mitra');
       return;
     }
 
-    // Mode demo untuk mitra (belum diarahkan ke halaman lain).
-    _showMessage(
-      'Mode demo: halaman untuk $_selectedEmail belum dihubungkan.',
-    );
+    _showMessage('Email atau password tidak sesuai.');
   }
 
   void _showMessage(String message) {
@@ -168,7 +166,7 @@ class _LoginPageState extends State<LoginPage> {
           _buildFieldLabel('Email atau Nomor HP'),
           const SizedBox(height: 7),
           DropdownButtonFormField<String>(
-            value: _selectedEmail,
+            initialValue: _selectedEmail,
             isExpanded: true,
             icon: const Icon(
               Icons.keyboard_arrow_down_rounded,
@@ -203,7 +201,8 @@ class _LoginPageState extends State<LoginPage> {
           _buildFieldLabel('Password'),
           const SizedBox(height: 7),
           DropdownButtonFormField<String>(
-            value: _selectedPassword,
+            key: ValueKey(_selectedPassword),
+            initialValue: _selectedPassword,
             isExpanded: true,
             icon: const Icon(
               Icons.keyboard_arrow_down_rounded,
@@ -301,7 +300,7 @@ class _LoginPageState extends State<LoginPage> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: primary,
                 foregroundColor: Colors.white,
-                disabledBackgroundColor: primary.withOpacity(0.6),
+                disabledBackgroundColor: primary.withValues(alpha: 0.6),
                 elevation: 3,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),

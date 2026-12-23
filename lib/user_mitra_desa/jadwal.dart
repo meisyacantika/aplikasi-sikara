@@ -1,26 +1,50 @@
 import 'package:flutter/material.dart';
 
+import 'beranda_mitra_page.dart';
+import 'state/mitra_state.dart';
+import 'widgets/mitra_bottom_nav.dart';
+import 'widgets/mitra_header.dart';
+
 class JadwalPage extends StatefulWidget {
-  const JadwalPage({super.key});
+  final bool showBottomNav;
+  final ValueChanged<int>? onNavigateToTab;
+  final MitraSessionState? mitraState;
+
+  const JadwalPage({
+    super.key,
+    this.showBottomNav = true,
+    this.onNavigateToTab,
+    this.mitraState,
+  });
 
   @override
   State<JadwalPage> createState() => _JadwalPageState();
 }
 
 class _JadwalPageState extends State<JadwalPage> {
-  static const Color surface = Color(0xFFF1FCF3);
-  static const Color primary = Color(0xFF103602);
-  static const Color primaryContainer = Color(0xFF274D16);
-  static const Color secondary = Color(0xFF2F6B0E);
-  static const Color secondaryContainer = Color(0xFFAFF589);
-  static const Color surfaceLow = Color(0xFFEBF7ED);
-  static const Color surfaceContainer = Color(0xFFE5F1E7);
-  static const Color surfaceHigh = Color(0xFFE0EBE2);
-  static const Color onSurface = Color(0xFF141E18);
-  static const Color onVariant = Color(0xFF43493D);
+  static const Color surface = MitraColors.surface;
+  static const Color primary = MitraColors.primary;
+  static const Color primaryContainer = MitraColors.primaryContainer;
+  static const Color secondary = MitraColors.secondary;
+  static const Color secondaryContainer = MitraColors.secondaryContainer;
+  static const Color surfaceLow = MitraColors.surfaceLow;
+  static const Color surfaceContainer = MitraColors.surfaceContainer;
+  static const Color surfaceHigh = MitraColors.surfaceHigh;
+  static const Color onSurface = MitraColors.onSurface;
+  static const Color onVariant = MitraColors.muted;
 
   int selectedDate = 2;
-  int selectedNavigation = 2;
+
+  void _handleTabTap(int index) {
+    if (widget.onNavigateToTab != null) {
+      widget.onNavigateToTab!(index);
+      return;
+    }
+    if (index == 2) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => BerandaMitraPage(initialTab: index)),
+    );
+  }
 
   bool showDetail = false;
   String modalTitle = '';
@@ -98,114 +122,49 @@ class _JadwalPageState extends State<JadwalPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: surface,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            _buildHeader(),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildCalendar(),
-                    const SizedBox(height: 16),
-                    _buildDaySummary(),
-                    const SizedBox(height: 16),
-                    _buildScheduleList(),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: _buildBottomNavigation(),
-    );
-  }
-
-  // HEADER
-  Widget _buildHeader() {
-    return Container(
-      height: 64,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: primary.withOpacity(0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Row(
+      body: Stack(
         children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: const BoxDecoration(
-              color: surfaceContainer,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.compost, color: primary, size: 23),
-          ),
-          const Spacer(),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: secondaryContainer,
-              borderRadius: BorderRadius.circular(30),
-            ),
-            child: const Row(
+          SafeArea(
+            bottom: false,
+            child: Column(
               children: [
-                Icon(Icons.circle, color: secondary, size: 8),
-                SizedBox(width: 6),
-                Text(
-                  'Siap Angkut',
-                  style: TextStyle(
-                    color: Color(0xFF357215),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                _buildHeader(),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildCalendar(),
+                        const SizedBox(height: 16),
+                        _buildDaySummary(),
+                        const SizedBox(height: 16),
+                        _buildScheduleList(),
+                      ],
+                    ),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 12),
-          Stack(
-            children: [
-              const Padding(
-                padding: EdgeInsets.all(8),
-                child: Icon(
-                  Icons.notifications_none,
-                  color: onVariant,
-                  size: 24,
-                ),
-              ),
-              Positioned(
-                top: 7,
-                right: 7,
-                child: Container(
-                  width: 8,
-                  height: 8,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFBA1A1A),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(width: 8),
-          const CircleAvatar(
-            radius: 16,
-            backgroundColor: surfaceContainer,
-            child: Icon(Icons.person, color: primary, size: 20),
-          ),
+          if (showDetail) _buildDetailModal(),
         ],
       ),
+      bottomNavigationBar: widget.showBottomNav
+          ? MitraBottomNavBar(selectedIndex: 2, onTap: _handleTabTap)
+          : null,
+    );
+  }
+
+  // HEADER
+  Widget _buildHeader() {
+    return MitraHeaderBar(
+      leadingIcon: Icons.compost,
+      isOperationalActive: widget.mitraState?.isOpActive ?? true,
+      showNotificationDot: widget.mitraState?.showNewRequest ?? true,
+      onNotificationTap: () =>
+          showMessage('2 jadwal pengangkutan aktif hari ini.'),
+      onProfileTap: () => _handleTabTap(4),
     );
   }
 
@@ -219,7 +178,7 @@ class _JadwalPageState extends State<JadwalPage> {
         borderRadius: BorderRadius.circular(13),
         boxShadow: [
           BoxShadow(
-            color: primary.withOpacity(0.07),
+            color: primary.withValues(alpha: 0.07),
             blurRadius: 15,
             offset: const Offset(0, 3),
           ),
@@ -270,7 +229,7 @@ class _JadwalPageState extends State<JadwalPage> {
                         boxShadow: active
                             ? [
                                 BoxShadow(
-                                  color: primary.withOpacity(0.20),
+                                  color: primary.withValues(alpha: 0.20),
                                   blurRadius: 12,
                                   offset: const Offset(0, 4),
                                 ),
@@ -412,7 +371,7 @@ class _JadwalPageState extends State<JadwalPage> {
             status: 'Terkonfirmasi',
           ),
           onNavigation: () {
-            showMessage('Membuka rute menuju Balai Banjar Taman, Ubud...');
+            Navigator.of(context).pushNamed('/detail-penjemputan');
           },
         ),
         const SizedBox(height: 16),
@@ -519,7 +478,7 @@ class _JadwalPageState extends State<JadwalPage> {
         borderRadius: BorderRadius.circular(13),
         boxShadow: [
           BoxShadow(
-            color: primary.withOpacity(0.07),
+            color: primary.withValues(alpha: 0.07),
             blurRadius: 15,
             offset: const Offset(0, 3),
           ),
@@ -713,7 +672,7 @@ class _JadwalPageState extends State<JadwalPage> {
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.15),
+                  color: Colors.black.withValues(alpha: 0.15),
                   blurRadius: 25,
                 ),
               ],
@@ -838,82 +797,5 @@ class _JadwalPageState extends State<JadwalPage> {
     );
   }
 
-  // BOTTOM NAVIGATION
-  Widget _buildBottomNavigation() {
-    final icons = [
-      Icons.home_outlined,
-      Icons.assignment_outlined,
-      Icons.event_available_outlined,
-      Icons.account_balance_wallet_outlined,
-      Icons.storefront_outlined,
-    ];
 
-    final labels = ['Beranda', 'Permintaan', 'Jadwal', 'Saldo', 'Profil'];
-
-    return Container(
-      height: 68,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: primary.withOpacity(0.08),
-            blurRadius: 18,
-            offset: const Offset(0, -4),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(icons.length, (index) {
-          final active = selectedNavigation == index;
-
-          return GestureDetector(
-            onTap: () {
-              setState(() {
-                selectedNavigation = index;
-              });
-
-              if (index != 2) {
-                showMessage('Halaman ${labels[index]} belum dibuka.');
-              }
-            },
-            child: SizedBox(
-              width: 65,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: active
-                          ? secondaryContainer.withOpacity(0.4)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    child: Icon(
-                      icons[index],
-                      size: 24,
-                      color: active ? primary : onVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    labels[index],
-                    style: TextStyle(
-                      color: active ? primary : onVariant,
-                      fontSize: 9,
-                      fontWeight: active ? FontWeight.w800 : FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
 }

@@ -3,14 +3,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../core/utils/formatters.dart';
 import '../core/widgets/sikara_ui.dart';
+import 'state/admin_state.dart';
 import 'widgets/pembayaran/pembayaran_detail_widgets.dart';
 import 'widgets/pembayaran/pembayaran_header_widgets.dart';
 
 /// Halaman pembayaran QRIS Desa & Kas Banjar untuk penjemputan upakara.
 /// Ditampilkan di dalam [DashboardAdminPage] pada tab Kas.
 class PembayaranPage extends StatefulWidget {
-  const PembayaranPage({super.key});
+  final AdminSessionState? adminState;
+
+  const PembayaranPage({super.key, this.adminState});
 
   @override
   State<PembayaranPage> createState() => _PembayaranPageState();
@@ -60,25 +64,40 @@ class _PembayaranPageState extends State<PembayaranPage> {
 
   @override
   Widget build(BuildContext context) {
+    final totalFormatted =
+        formatRupiah(widget.adminState?.totalPrice ?? 200000);
+    final ritaseLabel = widget.adminState?.ritaseLabel ?? '1 Ritase';
+    final mitraName =
+        widget.adminState?.mitraName ?? 'TPS3R Lestari Mandiri Ubud';
+    final isVerified = widget.adminState?.isPaymentVerified ?? false;
+
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
       children: [
         StatusOrderCard(
           orderNumber: _orderNumber,
-          timerText: _formattedTimer,
+          timerText: isVerified ? 'Lunas' : _formattedTimer,
+          isVerified: isVerified,
           onCopyTap: _copyOrderNumber,
         ),
         const SizedBox(height: 14),
         QrisCard(
+          mitraName: mitraName,
           onSaveTap: () =>
               _showMessage('Kode QRIS disimpan ke galeri perangkat.'),
           onShareTap: () =>
               _showMessage('Mengirim kode QRIS ke kasir/bendahara...'),
         ),
         const SizedBox(height: 14),
-        const TotalBillBanner(),
+        TotalBillBanner(
+          totalFormatted: totalFormatted,
+          ritaseLabel: ritaseLabel,
+        ),
         const SizedBox(height: 14),
-        const CostBreakdownCard(),
+        CostBreakdownCard(
+          totalFormatted: totalFormatted,
+          ritaseLabel: ritaseLabel,
+        ),
         const SizedBox(height: 14),
         FundingSourceCard(
           selectedIndex: _selectedSourceIndex,
@@ -86,13 +105,20 @@ class _PembayaranPageState extends State<PembayaranPage> {
         ),
         const SizedBox(height: 14),
         VerificationCard(
-          onCheckStatusTap: () => _showMessage(
-            _selectedSourceIndex == 0
-                ? 'Memeriksa status QRIS untuk $_orderNumber...'
-                : 'Memverifikasi debit Kas Giro BPD Bali...',
-          ),
-          onUploadProofTap: () =>
-              _showMessage('Membuka unggah bukti transfer manual...'),
+          onCheckStatusTap: () {
+            widget.adminState?.verifyPayment();
+            _countdownTimer?.cancel();
+            _showMessage(
+              _selectedSourceIndex == 0
+                  ? 'Pembayaran QRIS $_orderNumber ($totalFormatted) terverifikasi!'
+                  : 'Debit Kas Giro BPD Bali ($totalFormatted) terverifikasi!',
+            );
+          },
+          onUploadProofTap: () {
+            widget.adminState?.verifyPayment();
+            _countdownTimer?.cancel();
+            _showMessage('Bukti transfer untuk $_orderNumber dikonfirmasi.');
+          },
         ),
         const SizedBox(height: 14),
         const EcoImpactBanner(),

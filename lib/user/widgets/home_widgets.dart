@@ -158,7 +158,7 @@ class EcoPointCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: HomeColors.primary.withOpacity(0.22),
+            color: HomeColors.primary.withValues(alpha: 0.22),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -220,7 +220,7 @@ class EcoPointCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
             decoration: BoxDecoration(
-              color: Colors.black.withOpacity(0.18),
+              color: Colors.black.withValues(alpha: 0.18),
               borderRadius: BorderRadius.circular(13),
             ),
             child: const Row(
@@ -355,7 +355,11 @@ class GalunganBanner extends StatelessWidget {
         color: const Color(0xFFFFFBEB),
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
-          BoxShadow(color: const Color(0xFFD97706).withOpacity(0.08), blurRadius: 14, offset: const Offset(0, 4)),
+          BoxShadow(
+            color: const Color(0xFFD97706).withValues(alpha: 0.08),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
         ],
       ),
       child: Row(
@@ -417,7 +421,11 @@ class NearestDropPointCard extends StatelessWidget {
             color: Colors.white,
             borderRadius: BorderRadius.circular(18),
             boxShadow: [
-              BoxShadow(color: HomeColors.primary.withOpacity(0.07), blurRadius: 14, offset: const Offset(0, 4)),
+              BoxShadow(
+                color: HomeColors.primary.withValues(alpha: 0.07),
+                blurRadius: 14,
+                offset: const Offset(0, 4),
+              ),
             ],
           ),
           child: Column(
@@ -567,7 +575,11 @@ class RecentActivityCard extends StatelessWidget {
             color: Colors.white,
             borderRadius: BorderRadius.circular(17),
             boxShadow: [
-              BoxShadow(color: HomeColors.primary.withOpacity(0.06), blurRadius: 12, offset: const Offset(0, 4)),
+              BoxShadow(
+                color: HomeColors.primary.withValues(alpha: 0.06),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
             ],
           ),
           child: const Row(

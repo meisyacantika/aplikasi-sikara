@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 
 import 'beranda_krama_page.dart';
+import 'state/warga_state.dart';
 import 'widgets/warga_bottom_nav.dart';
 
 class PetaUpakaraPage extends StatefulWidget {
   final bool showBottomNav;
   final ValueChanged<int>? onNavigateToTab;
+  final WargaSessionState? wargaState;
 
   const PetaUpakaraPage({
     super.key,
     this.showBottomNav = true,
     this.onNavigateToTab,
+    this.wargaState,
   });
 
   @override
@@ -31,6 +34,7 @@ class _PetaUpakaraPageState extends State<PetaUpakaraPage> {
 
   int selectedFilter = 0;
   int selectedLocation = 0;
+  final Set<int> _bookmarkedIndices = {};
 
   final List<Map<String, dynamic>> locations = [
     {
@@ -104,6 +108,34 @@ class _PetaUpakaraPageState extends State<PetaUpakaraPage> {
 
   Map<String, dynamic> get currentLocation => locations[selectedLocation];
 
+  List<int> get _filteredLocationIndices {
+    final query = searchController.text.trim().toLowerCase();
+    final result = <int>[];
+    for (int i = 0; i < locations.length; i++) {
+      final loc = locations[i];
+      if (query.isNotEmpty) {
+        final name = (loc['name'] as String).toLowerCase();
+        final address = (loc['address'] as String).toLowerCase();
+        if (!name.contains(query) && !address.contains(query)) continue;
+      }
+      if (selectedFilter == 1 && !(loc['distance'] as String).contains('m')) {
+        continue;
+      }
+      if (selectedFilter == 1 && (loc['distance'] as String).contains('km')) {
+        continue;
+      }
+      if (selectedFilter == 2 &&
+          !(loc['hours'] as String).toLowerCase().contains('buka')) {
+        continue;
+      }
+      if (selectedFilter == 3 && (loc['remaining'] as int) < 150) {
+        continue;
+      }
+      result.add(i);
+    }
+    return result;
+  }
+
   @override
   void dispose() {
     searchController.dispose();
@@ -123,9 +155,9 @@ class _PetaUpakaraPageState extends State<PetaUpakaraPage> {
 
   void _showMessage(String message) {
     ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   void openPhone() {
@@ -270,7 +302,9 @@ class _PetaUpakaraPageState extends State<PetaUpakaraPage> {
           Stack(
             children: [
               IconButton(
-                onPressed: () {},
+                onPressed: () => _showMessage(
+                  '4 titik kumpul siap menerima setoran hari ini.',
+                ),
                 icon: const Icon(
                   Icons.notifications_none,
                   color: muted,
@@ -328,7 +362,13 @@ class _PetaUpakaraPageState extends State<PetaUpakaraPage> {
                   child: TextField(
                     controller: searchController,
                     onChanged: (value) {
-                      setState(() {});
+                      setState(() {
+                        final visible = _filteredLocationIndices;
+                        if (visible.isNotEmpty &&
+                            !visible.contains(selectedLocation)) {
+                          selectedLocation = visible.first;
+                        }
+                      });
                     },
                     style: const TextStyle(fontSize: 12),
                     decoration: const InputDecoration(
@@ -391,6 +431,11 @@ class _PetaUpakaraPageState extends State<PetaUpakaraPage> {
               onTap: () {
                 setState(() {
                   selectedFilter = index;
+                  final visible = _filteredLocationIndices;
+                  if (visible.isNotEmpty &&
+                      !visible.contains(selectedLocation)) {
+                    selectedLocation = visible.first;
+                  }
                 });
               },
               child: Container(
@@ -529,35 +574,39 @@ class _PetaUpakaraPageState extends State<PetaUpakaraPage> {
             ),
           ),
 
-          // Marker lokasi
-          _mapMarker(
-            index: 0,
-            top: 48,
-            left: 0.54,
-            title: 'Banjar Taman • 350m',
-            icon: Icons.recycling,
-          ),
-          _mapMarker(
-            index: 1,
-            top: 175,
-            left: 0.24,
-            title: 'Pura Desa • 800m',
-            icon: Icons.temple_hindu,
-          ),
-          _mapMarker(
-            index: 2,
-            top: 65,
-            left: 0.78,
-            title: 'Banjar Sambahan • 1.2km',
-            icon: Icons.location_on,
-          ),
-          _mapMarker(
-            index: 3,
-            top: 220,
-            left: 0.72,
-            title: 'PDU Gianyar • 2.5km',
-            icon: Icons.compost,
-          ),
+          // Marker lokasi sesuai pencarian & filter aktif
+          if (_filteredLocationIndices.contains(0))
+            _mapMarker(
+              index: 0,
+              top: 48,
+              left: 0.54,
+              title: 'Banjar Taman • 350m',
+              icon: Icons.recycling,
+            ),
+          if (_filteredLocationIndices.contains(1))
+            _mapMarker(
+              index: 1,
+              top: 175,
+              left: 0.24,
+              title: 'Pura Desa • 800m',
+              icon: Icons.temple_hindu,
+            ),
+          if (_filteredLocationIndices.contains(2))
+            _mapMarker(
+              index: 2,
+              top: 65,
+              left: 0.78,
+              title: 'Banjar Sambahan • 1.2km',
+              icon: Icons.location_on,
+            ),
+          if (_filteredLocationIndices.contains(3))
+            _mapMarker(
+              index: 3,
+              top: 220,
+              left: 0.72,
+              title: 'PDU Gianyar • 2.5km',
+              icon: Icons.compost,
+            ),
 
           Positioned(
             top: 12,
@@ -568,13 +617,13 @@ class _PetaUpakaraPageState extends State<PetaUpakaraPage> {
                 color: Colors.white.withValues(alpha: 0.95),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(Icons.circle, size: 9, color: secondary),
-                  SizedBox(width: 6),
+                  const Icon(Icons.circle, size: 9, color: secondary),
+                  const SizedBox(width: 6),
                   Text(
-                    '4 Titik Buka Hari Ini',
-                    style: TextStyle(
+                    '${_filteredLocationIndices.length} Titik Ditampilkan',
+                    style: const TextStyle(
                       fontSize: 10,
                       color: primary,
                       fontWeight: FontWeight.bold,
@@ -765,8 +814,27 @@ class _PetaUpakaraPageState extends State<PetaUpakaraPage> {
                   ),
                 ),
                 IconButton(
-                  onPressed: () {},
-                  icon: const Icon(Icons.bookmark_border, color: primary),
+                  onPressed: () {
+                    setState(() {
+                      if (_bookmarkedIndices.contains(selectedLocation)) {
+                        _bookmarkedIndices.remove(selectedLocation);
+                        _showMessage(
+                          '${location['name']} dihapus dari favorit.',
+                        );
+                      } else {
+                        _bookmarkedIndices.add(selectedLocation);
+                        _showMessage(
+                          '${location['name']} disimpan ke favorit.',
+                        );
+                      }
+                    });
+                  },
+                  icon: Icon(
+                    _bookmarkedIndices.contains(selectedLocation)
+                        ? Icons.bookmark
+                        : Icons.bookmark_border,
+                    color: primary,
+                  ),
                   style: IconButton.styleFrom(backgroundColor: surfaceLow),
                 ),
               ],
@@ -905,8 +973,11 @@ class _PetaUpakaraPageState extends State<PetaUpakaraPage> {
               children: [
                 _categoryChip(Icons.local_florist, 'Canang sari & Banten'),
                 _categoryChip(Icons.spa, 'Janur & Ron'),
-                _categoryChip(Icons.apple, 'Sisa Buah Upakara'),
-                _categoryChip(Icons.local_fire_department_outlined, 'Dupa Padam (Bukan Plastik)'),
+                _categoryChip(Icons.restaurant, 'Sisa Buah Upakara'),
+                _categoryChip(
+                  Icons.local_fire_department,
+                  'Dupa Padam (Bukan Plastik)',
+                ),
               ],
             ),
 
@@ -974,7 +1045,13 @@ class _PetaUpakaraPageState extends State<PetaUpakaraPage> {
               width: double.infinity,
               height: 51,
               child: ElevatedButton.icon(
-                onPressed: () => _handleTabTap(2),
+                onPressed: () {
+                  widget.wargaState?.selectDropPoint(
+                    currentLocation['name'] as String,
+                    currentLocation['officer'] as String,
+                  );
+                  _handleTabTap(2);
+                },
                 icon: const Icon(Icons.eco, color: secondaryContainer),
                 label: const Text(
                   'Setor di Sini Sekarang',

@@ -80,7 +80,7 @@ class _SplashScreenState extends State<SplashScreen>
             right: -95,
             child: _AmbientCircle(
               size: 255,
-              color: const Color(0xFFDCFCE7).withOpacity(0.45),
+              color: const Color(0xFFDCFCE7).withValues(alpha: 0.45),
             ),
           ),
 
@@ -90,7 +90,7 @@ class _SplashScreenState extends State<SplashScreen>
             left: -105,
             child: _AmbientCircle(
               size: 290,
-              color: const Color(0xFFECFCCB).withOpacity(0.35),
+              color: const Color(0xFFECFCCB).withValues(alpha: 0.35),
             ),
           ),
 

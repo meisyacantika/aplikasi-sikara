@@ -4,7 +4,14 @@ import '../../../core/theme/sikara_colors.dart';
 import '../../../core/widgets/sikara_ui.dart';
 
 class TotalBillBanner extends StatelessWidget {
-  const TotalBillBanner({super.key});
+  final String totalFormatted;
+  final String ritaseLabel;
+
+  const TotalBillBanner({
+    super.key,
+    this.totalFormatted = 'Rp 200.000',
+    this.ritaseLabel = '1 Ritase',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -23,11 +30,11 @@ class TotalBillBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'TOTAL TAGIHAN RITUAL',
                   style: TextStyle(
                     color: SikaraColors.pillHighlight,
@@ -36,20 +43,20 @@ class TotalBillBanner extends StatelessWidget {
                     letterSpacing: 0.6,
                   ),
                 ),
-                SizedBox(height: 3),
+                const SizedBox(height: 3),
                 Text(
-                  'Rp 200.000',
-                  style: TextStyle(
+                  totalFormatted,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.4,
                   ),
                 ),
-                SizedBox(height: 2),
+                const SizedBox(height: 2),
                 Text(
-                  '1 Ritase Limbah Banten & Canang (850 kg)',
-                  style: TextStyle(
+                  '$ritaseLabel Limbah Banten & Canang (850 kg)',
+                  style: const TextStyle(
                     color: SikaraColors.tertiary,
                     fontSize: 11,
                   ),
@@ -78,7 +85,14 @@ class TotalBillBanner extends StatelessWidget {
 }
 
 class CostBreakdownCard extends StatelessWidget {
-  const CostBreakdownCard({super.key});
+  final String totalFormatted;
+  final String ritaseLabel;
+
+  const CostBreakdownCard({
+    super.key,
+    this.totalFormatted = 'Rp 200.000',
+    this.ritaseLabel = '1 Ritase',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +120,7 @@ class CostBreakdownCard extends StatelessWidget {
                 ),
               ),
               Text(
-                '4 Pos\nItem',
+                '3 Pos\nItem',
                 textAlign: TextAlign.right,
                 style: TextStyle(
                   color: SikaraColors.mutedText,
@@ -118,11 +132,11 @@ class CostBreakdownCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          const _BreakdownRow(
-            label: 'Ritase Armada Truk Banjar (1 Trip)',
+          _BreakdownRow(
+            label: 'Ritase Armada Truk Banjar ($ritaseLabel)',
             trailing: Text(
-              'Rp 200.000',
-              style: TextStyle(
+              totalFormatted,
+              style: const TextStyle(
                 color: SikaraColors.neutral,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w800,
@@ -167,10 +181,10 @@ class CostBreakdownCard extends StatelessWidget {
               color: SikaraColors.softSurface,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Row(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
+                const Text(
                   'Total yang Harus Dibayar',
                   style: TextStyle(
                     color: SikaraColors.neutral,
@@ -179,8 +193,8 @@ class CostBreakdownCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Rp 200.000',
-                  style: TextStyle(
+                  totalFormatted,
+                  style: const TextStyle(
                     color: SikaraColors.neutral,
                     fontSize: 17,
                     fontWeight: FontWeight.w800,

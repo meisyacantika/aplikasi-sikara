@@ -1,32 +1,60 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 
-const Color primary = Color(0xFF103602);
-const Color primaryContainer = Color(0xFF274D16);
-const Color secondary = Color(0xFF2F6B0E);
-const Color secondaryContainer = Color(0xFFAFF589);
-const Color surface = Color(0xFFF1FCF3);
-const Color surfaceLow = Color(0xFFEBF7ED);
-const Color surfaceContainer = Color(0xFFE5F1E7);
-const Color surfaceHigh = Color(0xFFE0EBE2);
-const Color surfaceHighest = Color(0xFFDAE5DC);
-const Color onSurface = Color(0xFF141E18);
-const Color muted = Color(0xFF43493D);
-const Color errorColor = Color(0xFFBA1A1A);
+import 'beranda_mitra_page.dart';
+import 'state/mitra_state.dart';
+import 'widgets/mitra_bottom_nav.dart';
+import 'widgets/mitra_header.dart';
 
 class PermintaanPage extends StatefulWidget {
-  const PermintaanPage({super.key});
+  final bool showBottomNav;
+  final ValueChanged<int>? onNavigateToTab;
+  final MitraSessionState? mitraState;
+
+  const PermintaanPage({
+    super.key,
+    this.showBottomNav = true,
+    this.onNavigateToTab,
+    this.mitraState,
+  });
 
   @override
   State<PermintaanPage> createState() => _PermintaanPageState();
 }
 
 class _PermintaanPageState extends State<PermintaanPage> {
-  int selectedFilter = 0;
-  int selectedNavigation = 1;
+  static const Color primary = MitraColors.primary;
+  static const Color primaryContainer = MitraColors.primaryContainer;
+  static const Color secondary = MitraColors.secondary;
+  static const Color secondaryContainer = MitraColors.secondaryContainer;
+  static const Color surface = MitraColors.surface;
+  static const Color surfaceLow = MitraColors.surfaceLow;
+  static const Color surfaceContainer = MitraColors.surfaceContainer;
+  static const Color surfaceHigh = MitraColors.surfaceHigh;
+  static const Color onSurface = MitraColors.onSurface;
+  static const Color muted = MitraColors.muted;
+  static const Color errorColor = MitraColors.errorColor;
 
-  bool showNewRequest = true;
-  bool requestAccepted = false;
+  int selectedFilter = 0;
+
+  void _handleTabTap(int index) {
+    if (widget.onNavigateToTab != null) {
+      widget.onNavigateToTab!(index);
+      return;
+    }
+    if (index == 1) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => BerandaMitraPage(initialTab: index)),
+    );
+  }
+
+  bool _localShowNewRequest = true;
+  bool _localRequestAccepted = false;
+
+  bool get showNewRequest =>
+      widget.mitraState?.showNewRequest ?? _localShowNewRequest;
+  bool get requestAccepted =>
+      widget.mitraState?.requestAccepted ?? _localRequestAccepted;
 
   int remainingSeconds = 14 * 60 + 52;
   Timer? countdownTimer;
@@ -82,7 +110,7 @@ class _PermintaanPageState extends State<PermintaanPage> {
         borderRadius: BorderRadius.circular(radius),
         boxShadow: [
           BoxShadow(
-            color: primaryContainer.withOpacity(0.07),
+            color: primaryContainer.withValues(alpha: 0.07),
             blurRadius: 14,
             offset: const Offset(0, 3),
           ),
@@ -134,68 +162,16 @@ class _PermintaanPageState extends State<PermintaanPage> {
 
   // HEADER
   Widget buildHeader() {
-    return Container(
-      height: 64,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.97),
-        boxShadow: [
-          BoxShadow(
-            color: primary.withOpacity(0.05),
-            blurRadius: 12,
-            offset: const Offset(0, 3),
-          ),
-        ],
+    return MitraHeaderBar(
+      leadingIcon: Icons.eco,
+      isOperationalActive: widget.mitraState?.isOpActive ?? true,
+      showNotificationDot: showNewRequest,
+      onNotificationTap: () => showMessage(
+        showNewRequest
+            ? '1 permintaan baru menunggu konfirmasi Anda.'
+            : 'Semua permintaan telah direspon.',
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: const BoxDecoration(
-              color: surfaceContainer,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.eco, color: primary),
-          ),
-          Row(
-            children: [
-              badge('Siap Angkut', icon: Icons.circle),
-              const SizedBox(width: 10),
-              Stack(
-                children: [
-                  IconButton(
-                    onPressed: () {},
-                    icon: const Icon(
-                      Icons.notifications_none,
-                      color: muted,
-                      size: 25,
-                    ),
-                  ),
-                  Positioned(
-                    right: 10,
-                    top: 9,
-                    child: Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        color: errorColor,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const CircleAvatar(
-                radius: 17,
-                backgroundColor: surfaceContainer,
-                child: Icon(Icons.person, color: primary, size: 20),
-              ),
-            ],
-          ),
-        ],
-      ),
+      onProfileTap: () => _handleTabTap(4),
     );
   }
 
@@ -435,9 +411,11 @@ class _PermintaanPageState extends State<PermintaanPage> {
                   height: 48,
                   child: ElevatedButton.icon(
                     onPressed: () {
-                      setState(() {
-                        showNewRequest = false;
-                      });
+                      if (widget.mitraState != null) {
+                        widget.mitraState!.rejectNewRequest();
+                      } else {
+                        setState(() => _localShowNewRequest = false);
+                      }
                       showMessage('Permintaan berhasil ditolak.');
                     },
                     icon: const Icon(Icons.close, size: 19),
@@ -459,9 +437,15 @@ class _PermintaanPageState extends State<PermintaanPage> {
                   height: 48,
                   child: ElevatedButton.icon(
                     onPressed: () {
+                      if (widget.mitraState != null) {
+                        widget.mitraState!.acceptNewRequest();
+                      } else {
+                        setState(() {
+                          _localShowNewRequest = false;
+                          _localRequestAccepted = true;
+                        });
+                      }
                       setState(() {
-                        showNewRequest = false;
-                        requestAccepted = true;
                         selectedFilter = 2;
                       });
                       showMessage('Muatan berhasil diterima.');
@@ -665,9 +649,15 @@ class _PermintaanPageState extends State<PermintaanPage> {
               ),
               const SizedBox(width: 5),
               InkWell(
-                onTap: () {
-                  showMessage('Detail $title');
-                },
+                onTap: () => Navigator.of(context).pushNamed(
+                  '/detail-penjemputan',
+                  arguments: DetailPenjemputanArgs(
+                    banjarShort: title,
+                    locationTitle: 'Depo Organik $title',
+                    weightText: weight,
+                    statusText: '$status • $schedule',
+                  ),
+                ),
                 borderRadius: BorderRadius.circular(30),
                 child: Container(
                   width: 35,
@@ -747,116 +737,7 @@ class _PermintaanPageState extends State<PermintaanPage> {
     );
   }
 
-  // BOTTOM NAVIGATION
-  Widget buildBottomNavigation() {
-    final items = [
-      {'icon': Icons.home, 'label': 'Beranda'},
-      {'icon': Icons.assignment, 'label': 'Permintaan'},
-      {'icon': Icons.event_available, 'label': 'Jadwal'},
-      {'icon': Icons.account_balance_wallet, 'label': 'Saldo'},
-      {'icon': Icons.storefront, 'label': 'Profil'},
-    ];
 
-    return Container(
-      height: 68,
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.97),
-        boxShadow: [
-          BoxShadow(
-            color: primary.withOpacity(0.08),
-            blurRadius: 15,
-            offset: const Offset(0, -3),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(items.length, (index) {
-          final active = selectedNavigation == index;
-
-          return InkWell(
-            onTap: () {
-              setState(() {
-                selectedNavigation = index;
-              });
-            },
-            child: SizedBox(
-              width: 65,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 11,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: active
-                          ? secondaryContainer.withOpacity(0.4)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Icon(
-                          items[index]['icon'] as IconData,
-                          color: active ? primary : muted,
-                          size: 23,
-                        ),
-                        if (index == 1)
-                          Positioned(
-                            top: -5,
-                            right: -11,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 5,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: primary,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: const Text(
-                                '4',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    items[index]['label'] as String,
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: active ? primary : muted,
-                      fontWeight: active ? FontWeight.bold : FontWeight.w500,
-                    ),
-                  ),
-                  if (active)
-                    Container(
-                      margin: const EdgeInsets.only(top: 2),
-                      width: 4,
-                      height: 4,
-                      decoration: const BoxDecoration(
-                        color: primary,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -940,7 +821,7 @@ class _PermintaanPageState extends State<PermintaanPage> {
                               Icon(
                                 Icons.inbox_outlined,
                                 size: 55,
-                                color: muted.withOpacity(0.4),
+                                color: muted.withValues(alpha: 0.4),
                               ),
                               const SizedBox(height: 10),
                               appText(
@@ -961,10 +842,12 @@ class _PermintaanPageState extends State<PermintaanPage> {
               ),
             ),
 
-            buildBottomNavigation(),
           ],
         ),
       ),
+      bottomNavigationBar: widget.showBottomNav
+          ? MitraBottomNavBar(selectedIndex: 1, onTap: _handleTabTap)
+          : null,
     );
   }
 }

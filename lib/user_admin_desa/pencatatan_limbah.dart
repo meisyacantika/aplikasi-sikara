@@ -4,13 +4,17 @@ import '../core/theme/sikara_colors.dart';
 import '../core/utils/formatters.dart';
 import '../core/widgets/sikara_ui.dart';
 import 'data/admin_mock_data.dart';
+import 'models/admin_models.dart';
+import 'state/admin_state.dart';
 import 'widgets/pencatatan/pencatatan_form_widgets.dart';
 import 'widgets/pencatatan/pencatatan_weight_widgets.dart';
 
 /// Halaman pencatatan setoran limbah upakara (tab Catat) oleh Admin Desa.
 /// Ditampilkan di dalam [DashboardAdminPage] ketika tab Catat dipilih.
 class PencatatanLimbahPage extends StatefulWidget {
-  const PencatatanLimbahPage({super.key});
+  final AdminSessionState? adminState;
+
+  const PencatatanLimbahPage({super.key, this.adminState});
 
   @override
   State<PencatatanLimbahPage> createState() => _PencatatanLimbahPageState();
@@ -19,11 +23,42 @@ class PencatatanLimbahPage extends StatefulWidget {
 class _PencatatanLimbahPageState extends State<PencatatanLimbahPage> {
   final TextEditingController _searchController = TextEditingController();
 
-  int _selectedKramaIndex = 0;
+  int _localKramaIndex = 0;
   final Set<int> _selectedCategoryIndices = {0};
   double _weightKg = 5.5;
   bool _freePlastic = true;
   bool _incenseExtinguished = true;
+
+  List<KramaData> get _kramaList =>
+      widget.adminState?.kramaList ?? adminKramaList;
+
+  int get _selectedKramaIndex =>
+      widget.adminState?.selectedKramaIndex ?? _localKramaIndex;
+
+  void _setSelectedKrama(int index) {
+    if (widget.adminState != null) {
+      widget.adminState!.selectKrama(index);
+    } else {
+      setState(() => _localKramaIndex = index);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(() {
+      final q = _searchController.text.trim().toLowerCase();
+      if (q.isEmpty) return;
+      final matchIndex = _kramaList.indexWhere(
+        (k) =>
+            k.name.toLowerCase().contains(q) ||
+            k.code.toLowerCase().contains(q),
+      );
+      if (matchIndex != -1 && matchIndex != _selectedKramaIndex) {
+        _setSelectedKrama(matchIndex);
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -71,7 +106,7 @@ class _PencatatanLimbahPageState extends State<PencatatanLimbahPage> {
   int get _totalEarnedPoints => _basePoints + _bonusPoints;
 
   int get _newBalance =>
-      adminKramaList[_selectedKramaIndex].currentPoints + _totalEarnedPoints;
+      _kramaList[_selectedKramaIndex].currentPoints + _totalEarnedPoints;
 
   int get _voucherValue => _totalEarnedPoints * 100;
 
@@ -112,19 +147,19 @@ class _PencatatanLimbahPageState extends State<PencatatanLimbahPage> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                for (int i = 0; i < adminKramaList.length; i++) ...[
+                for (int i = 0; i < _kramaList.length; i++) ...[
                   KramaChoiceTile(
-                    krama: adminKramaList[i],
+                    krama: _kramaList[i],
                     isSelected: i == _selectedKramaIndex,
                     pointsFormatted: formatNumber(
-                      adminKramaList[i].currentPoints,
+                      _kramaList[i].currentPoints,
                     ),
                     onTap: () {
-                      setState(() => _selectedKramaIndex = i);
+                      _setSelectedKrama(i);
                       Navigator.pop(context);
                     },
                   ),
-                  if (i != adminKramaList.length - 1) const SizedBox(height: 8),
+                  if (i != _kramaList.length - 1) const SizedBox(height: 8),
                 ],
               ],
             ),
@@ -136,7 +171,7 @@ class _PencatatanLimbahPageState extends State<PencatatanLimbahPage> {
 
   @override
   Widget build(BuildContext context) {
-    final selectedKrama = adminKramaList[_selectedKramaIndex];
+    final selectedKrama = _kramaList[_selectedKramaIndex];
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
@@ -158,7 +193,7 @@ class _PencatatanLimbahPageState extends State<PencatatanLimbahPage> {
         const SizedBox(height: 10),
         SearchKramaBar(
           controller: _searchController,
-          onScanTap: () => _showMessage('Membuka pemindai QR Krama...'),
+          onScanTap: _showKramaPicker,
         ),
         const SizedBox(height: 10),
         SelectedKramaCard(
@@ -263,7 +298,21 @@ class _PencatatanLimbahPageState extends State<PencatatanLimbahPage> {
                 );
                 return;
               }
-              _showMessage('Data berhasil tersimpan');
+              final earned = _totalEarnedPoints;
+              final weight = _weightKg;
+              final categoryTitles = _selectedCategoryIndices
+                  .map((idx) => adminWasteCategories[idx].title)
+                  .join(', ');
+              widget.adminState?.recordKramaDeposit(
+                kramaIndex: _selectedKramaIndex,
+                description: categoryTitles,
+                weightKg: weight,
+                earnedPoints: earned,
+              );
+              setState(() => _weightKg = 0.0);
+              _showMessage(
+                'Setoran ${selectedKrama.shortName} (+$earned Poin) berhasil dicatat.',
+              );
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: SikaraColors.primary,

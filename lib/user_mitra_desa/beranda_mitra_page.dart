@@ -1,31 +1,63 @@
 import 'package:flutter/material.dart';
 
-const Color primary = Color(0xFF103602);
-const Color primaryContainer = Color(0xFF274D16);
-const Color secondary = Color(0xFF2F6B0E);
-const Color secondaryContainer = Color(0xFFAFF589);
-const Color surface = Color(0xFFF1FCF3);
-const Color surfaceLow = Color(0xFFEBF7ED);
-const Color surfaceContainer = Color(0xFFE5F1E7);
-const Color surfaceHigh = Color(0xFFE0EBE2);
-const Color onSurface = Color(0xFF141E18);
-const Color muted = Color(0xFF43493D);
+import '../core/utils/formatters.dart';
+import '../core/widgets/sikara_ui.dart';
+import 'jadwal.dart';
+import 'permintaan.dart';
+import 'profil_mitra_page.dart';
+import 'saldo_page.dart';
+import 'state/mitra_state.dart';
+import 'widgets/mitra_bottom_nav.dart';
+import 'widgets/mitra_header.dart';
 
-class BerandaPage extends StatefulWidget {
-  const BerandaPage({super.key});
+class BerandaMitraPage extends StatefulWidget {
+  final int initialTab;
+
+  const BerandaMitraPage({super.key, this.initialTab = 0});
 
   @override
-  State<BerandaPage> createState() => _BerandaPageState();
+  State<BerandaMitraPage> createState() => _BerandaMitraPageState();
 }
 
-class _BerandaPageState extends State<BerandaPage> {
-  bool isOpActive = true;
-  int selectedIndex = 0;
+class _BerandaMitraPageState extends State<BerandaMitraPage> {
+  static const Color primary = MitraColors.primary;
+  static const Color primaryContainer = MitraColors.primaryContainer;
+  static const Color secondary = MitraColors.secondary;
+  static const Color secondaryContainer = MitraColors.secondaryContainer;
+  static const Color surface = MitraColors.surface;
+  static const Color surfaceLow = MitraColors.surfaceLow;
+  static const Color surfaceContainer = MitraColors.surfaceContainer;
+  static const Color surfaceHigh = MitraColors.surfaceHigh;
+  static const Color onSurface = MitraColors.onSurface;
+  static const Color muted = MitraColors.muted;
+
+  late int _selectedTab;
+  late final MitraSessionState _mitraState;
+
+  bool get isOpActive => _mitraState.isOpActive;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedTab = widget.initialTab.clamp(0, 4);
+    _mitraState = MitraSessionState();
+  }
+
+  @override
+  void dispose() {
+    _mitraState.dispose();
+    super.dispose();
+  }
+
+  void _selectTab(int index) {
+    if (_selectedTab == index) return;
+    setState(() {
+      _selectedTab = index;
+    });
+  }
 
   void toggleStatus() {
-    setState(() {
-      isOpActive = !isOpActive;
-    });
+    _mitraState.toggleOpStatus();
   }
 
   Widget card({
@@ -41,7 +73,7 @@ class _BerandaPageState extends State<BerandaPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: primaryContainer.withOpacity(0.07),
+            color: primaryContainer.withValues(alpha: 0.07),
             blurRadius: 12,
             offset: const Offset(0, 3),
           ),
@@ -110,59 +142,17 @@ class _BerandaPageState extends State<BerandaPage> {
 
   // HEADER
   Widget buildHeader() {
-    return Container(
-      height: 64,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      color: Colors.white.withOpacity(0.96),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: const BoxDecoration(
-              color: surfaceContainer,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.eco, color: primary),
-          ),
-          Row(
-            children: [
-              statusBadge('Siap Angkut', icon: Icons.circle),
-              const SizedBox(width: 12),
-              Stack(
-                children: [
-                  IconButton(
-                    onPressed: () {},
-                    icon: const Icon(
-                      Icons.notifications_none,
-                      color: muted,
-                      size: 25,
-                    ),
-                  ),
-                  Positioned(
-                    right: 10,
-                    top: 9,
-                    child: Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        color: Colors.red,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const CircleAvatar(
-                radius: 17,
-                backgroundColor: surfaceContainer,
-                child: Icon(Icons.person, color: primary),
-              ),
-            ],
-          ),
-        ],
+    return MitraHeaderBar(
+      leadingIcon: Icons.eco,
+      isOperationalActive: isOpActive,
+      showNotificationDot: _mitraState.showNewRequest,
+      onNotificationTap: () => showSikaraSnackBar(
+        context,
+        _mitraState.showNewRequest
+            ? '1 permintaan penjemputan baru dari Banjar Taman.'
+            : 'Tidak ada permintaan baru yang menunggu.',
       ),
+      onProfileTap: () => _selectTab(4),
     );
   }
 
@@ -256,7 +246,7 @@ class _BerandaPageState extends State<BerandaPage> {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: primary.withOpacity(0.15),
+            color: primary.withValues(alpha: 0.15),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -293,7 +283,7 @@ class _BerandaPageState extends State<BerandaPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: primary.withOpacity(0.5),
+              color: primary.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(8),
             ),
             child: const Row(
@@ -319,7 +309,7 @@ class _BerandaPageState extends State<BerandaPage> {
             width: double.infinity,
             height: 50,
             child: ElevatedButton(
-              onPressed: () {},
+              onPressed: () => _selectTab(1),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.white,
                 foregroundColor: primary,
@@ -386,9 +376,9 @@ class _BerandaPageState extends State<BerandaPage> {
             ],
           ),
           const SizedBox(height: 13),
-          const Text(
-            'Rp 1.850.000',
-            style: TextStyle(
+          Text(
+            formatRupiah(_mitraState.currentBalance),
+            style: const TextStyle(
               fontSize: 27,
               fontWeight: FontWeight.w800,
               color: onSurface,
@@ -399,7 +389,7 @@ class _BerandaPageState extends State<BerandaPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               ElevatedButton.icon(
-                onPressed: () {},
+                onPressed: () => _selectTab(3),
                 icon: const Icon(Icons.payments, size: 18),
                 label: const Text('Tarik Saldo'),
                 style: ElevatedButton.styleFrom(
@@ -412,7 +402,7 @@ class _BerandaPageState extends State<BerandaPage> {
                 ),
               ),
               TextButton(
-                onPressed: () {},
+                onPressed: () => _selectTab(3),
                 child: const Row(
                   children: [
                     Text(
@@ -634,7 +624,7 @@ class _BerandaPageState extends State<BerandaPage> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: surfaceLow.withOpacity(0.7),
+                    color: surfaceLow.withValues(alpha: 0.7),
                     borderRadius: BorderRadius.circular(7),
                   ),
                   child: Row(
@@ -643,7 +633,9 @@ class _BerandaPageState extends State<BerandaPage> {
                         child: Row(
                           children: [
                             Icon(
-                              confirmed ? Icons.distance : Icons.info_outline,
+                              confirmed
+                                  ? Icons.near_me_outlined
+                                  : Icons.info_outline,
                               color: secondary,
                               size: 15,
                             ),
@@ -662,7 +654,16 @@ class _BerandaPageState extends State<BerandaPage> {
                         ),
                       ),
                       TextButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          if (confirmed) {
+                            Navigator.of(context).pushNamed('/detail-penjemputan');
+                            return;
+                          }
+                          showSikaraSnackBar(
+                            context,
+                            'Menghubungi Kelihan $title...',
+                          );
+                        },
                         style: TextButton.styleFrom(
                           padding: EdgeInsets.zero,
                           minimumSize: Size.zero,
@@ -739,115 +740,80 @@ class _BerandaPageState extends State<BerandaPage> {
     );
   }
 
-  // BOTTOM NAVIGATION
-  Widget buildBottomNavigation() {
-    final items = [
-      {'icon': Icons.home, 'label': 'Beranda'},
-      {'icon': Icons.assignment, 'label': 'Permintaan'},
-      {'icon': Icons.event_available, 'label': 'Jadwal'},
-      {'icon': Icons.account_balance_wallet, 'label': 'Saldo'},
-      {'icon': Icons.storefront, 'label': 'Profil'},
-    ];
-
-    return Container(
-      height: 72,
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.97),
-        boxShadow: [
-          BoxShadow(
-            color: primary.withOpacity(0.08),
-            blurRadius: 15,
-            offset: const Offset(0, -3),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(items.length, (index) {
-          final isSelected = selectedIndex == index;
-
-          return InkWell(
-            onTap: () {
-              setState(() {
-                selectedIndex = index;
-              });
-            },
-            child: SizedBox(
-              width: 65,
+  Widget _buildBerandaContent() {
+    return SafeArea(
+      bottom: false,
+      child: Column(
+        children: [
+          buildHeader(),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? secondaryContainer
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    child: Icon(
-                      items[index]['icon'] as IconData,
-                      size: 22,
-                      color: isSelected ? primary : muted,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    items[index]['label'] as String,
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: isSelected
-                          ? FontWeight.bold
-                          : FontWeight.w500,
-                      color: isSelected ? primary : muted,
-                    ),
-                  ),
+                  buildOperationalStatus(),
+                  if (_mitraState.showNewRequest) ...[
+                    const SizedBox(height: 18),
+                    buildNewRequest(),
+                  ],
+                  const SizedBox(height: 18),
+                  buildBalance(),
+                  const SizedBox(height: 18),
+                  buildStatistics(),
+                  const SizedBox(height: 22),
+                  buildSchedule(),
+                  const SizedBox(height: 18),
+                  buildEncouragement(),
                 ],
               ),
             ),
-          );
-        }),
+          ),
+        ],
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: surface,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            buildHeader(),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    buildOperationalStatus(),
-                    const SizedBox(height: 18),
-                    buildNewRequest(),
-                    const SizedBox(height: 18),
-                    buildBalance(),
-                    const SizedBox(height: 18),
-                    buildStatistics(),
-                    const SizedBox(height: 22),
-                    buildSchedule(),
-                    const SizedBox(height: 18),
-                    buildEncouragement(),
-                  ],
-                ),
+    return ListenableBuilder(
+      listenable: _mitraState,
+      builder: (context, _) {
+        return Scaffold(
+          backgroundColor: surface,
+          body: IndexedStack(
+            index: _selectedTab,
+            children: [
+              _buildBerandaContent(),
+              PermintaanPage(
+                showBottomNav: false,
+                onNavigateToTab: _selectTab,
+                mitraState: _mitraState,
               ),
-            ),
-            buildBottomNavigation(),
-          ],
-        ),
-      ),
+              JadwalPage(
+                showBottomNav: false,
+                onNavigateToTab: _selectTab,
+                mitraState: _mitraState,
+              ),
+              SaldoPage(
+                showBottomNav: false,
+                onNavigateToTab: _selectTab,
+                mitraState: _mitraState,
+              ),
+              ProfilMitraPage(
+                showBottomNav: false,
+                onNavigateToTab: _selectTab,
+                mitraState: _mitraState,
+              ),
+            ],
+          ),
+          bottomNavigationBar: MitraBottomNavBar(
+            selectedIndex: _selectedTab,
+            onTap: _selectTab,
+            requestBadge: _mitraState.navRequestBadge,
+          ),
+        );
+      },
     );
   }
 }

@@ -4,16 +4,19 @@ import '../core/theme/sikara_colors.dart';
 import '../core/utils/formatters.dart';
 import '../core/widgets/sikara_ui.dart';
 import 'data/admin_mock_data.dart';
+import 'state/admin_state.dart';
 import 'widgets/pickup/pickup_details_widgets.dart';
 import 'widgets/pickup/pickup_selection_widgets.dart';
 
 /// Halaman daftar & pemesanan penjemputan (Pickup) oleh Admin Desa.
 /// Dapat ditampilkan langsung di dalam [DashboardAdminPage] pada tab Pickup.
 class PickupPage extends StatefulWidget {
+  final AdminSessionState? adminState;
   final VoidCallback? onProceedToPayment;
 
   const PickupPage({
     super.key,
+    this.adminState,
     this.onProceedToPayment,
   });
 
@@ -135,6 +138,11 @@ class _PickupPageState extends State<PickupPage> {
           height: 52,
           child: ElevatedButton(
             onPressed: () {
+              widget.adminState?.updatePickupOrder(
+                fleet: selectedFleet,
+                date: selectedDate,
+                mitra: selectedMitra,
+              );
               if (widget.onProceedToPayment != null) {
                 widget.onProceedToPayment!();
                 return;

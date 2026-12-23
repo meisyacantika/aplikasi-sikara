@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../core/utils/formatters.dart';
 import 'peta_upakara_page.dart';
 import 'poin_lestari_page.dart';
 import 'profil_krama_page.dart';
 import 'setor_upakara_page.dart';
+import 'state/warga_state.dart';
 import 'widgets/warga_bottom_nav.dart';
 
 class BerandaKramaPage extends StatefulWidget {
@@ -31,11 +33,19 @@ class _BerandaKramaPageState extends State<BerandaKramaPage> {
   static const String fontFamily = 'PlusJakartaSans';
 
   late int _selectedTab;
+  late final WargaSessionState _wargaState;
 
   @override
   void initState() {
     super.initState();
     _selectedTab = widget.initialTab.clamp(0, 4);
+    _wargaState = WargaSessionState();
+  }
+
+  @override
+  void dispose() {
+    _wargaState.dispose();
+    super.dispose();
   }
 
   void _selectTab(int index) {
@@ -45,36 +55,92 @@ class _BerandaKramaPageState extends State<BerandaKramaPage> {
     });
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: background,
-      body: IndexedStack(
-        index: _selectedTab,
-        children: [
-          _buildBerandaContent(context),
-          PetaUpakaraPage(
-            showBottomNav: false,
-            onNavigateToTab: _selectTab,
-          ),
-          SetorUpakaraPage(
-            showBottomNav: false,
-            onNavigateToTab: _selectTab,
-          ),
-          PoinLestariPage(
-            showBottomNav: false,
-            onNavigateToTab: _selectTab,
-          ),
-          ProfilKramaPage(
-            showBottomNav: false,
-            onNavigateToTab: _selectTab,
+  void _showNotifications() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Notifikasi Krama'),
+        content: const Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('• +84 Poin setoran Canang & Dupa Dingin telah diverifikasi.'),
+            SizedBox(height: 8),
+            Text('• H-3 Galungan: Drop Point Banjar Taman buka 06:00 – 18:00.'),
+            SizedBox(height: 8),
+            Text('• Voucher Pupuk Kompos 5kg tersedia di Koperasi Banjar.'),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Tutup'),
           ),
         ],
       ),
-      bottomNavigationBar: WargaBottomNavBar(
-        selectedIndex: _selectedTab,
-        onTap: _selectTab,
+    );
+  }
+
+  void _showSopDialog() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('SOP Penyetoran Upakara'),
+        content: const Text(
+          '1. Pisahkan limbah organik dari kantong plastik dan mika.\n'
+          '2. Pastikan bara dupa sudah padam sempurna.\n'
+          '3. Lepaskan hekter/stapler dan kawat besi.\n'
+          '4. Serahkan ke petugas banjar untuk penimbangan & poin.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Mengerti'),
+          ),
+        ],
       ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _wargaState,
+      builder: (context, _) {
+        return Scaffold(
+          backgroundColor: background,
+          body: IndexedStack(
+            index: _selectedTab,
+            children: [
+              _buildBerandaContent(context),
+              PetaUpakaraPage(
+                showBottomNav: false,
+                onNavigateToTab: _selectTab,
+                wargaState: _wargaState,
+              ),
+              SetorUpakaraPage(
+                showBottomNav: false,
+                onNavigateToTab: _selectTab,
+                wargaState: _wargaState,
+              ),
+              PoinLestariPage(
+                showBottomNav: false,
+                onNavigateToTab: _selectTab,
+                wargaState: _wargaState,
+              ),
+              ProfilKramaPage(
+                showBottomNav: false,
+                onNavigateToTab: _selectTab,
+                wargaState: _wargaState,
+              ),
+            ],
+          ),
+          bottomNavigationBar: WargaBottomNavBar(
+            selectedIndex: _selectedTab,
+            onTap: _selectTab,
+          ),
+        );
+      },
     );
   }
 
@@ -204,7 +270,7 @@ class _BerandaKramaPageState extends State<BerandaKramaPage> {
           Stack(
             children: [
               IconButton(
-                onPressed: () {},
+                onPressed: _showNotifications,
                 icon: const Icon(
                   Icons.notifications_outlined,
                   size: 25,
@@ -334,21 +400,21 @@ class _BerandaKramaPageState extends State<BerandaKramaPage> {
 
                     const SizedBox(height: 8),
 
-                    const Row(
+                    Row(
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       children: [
                         Text(
-                          '1.250',
-                          style: TextStyle(
+                          formatNumber(_wargaState.currentPoints),
+                          style: const TextStyle(
                             fontFamily: fontFamily,
                             fontSize: 32,
                             fontWeight: FontWeight.w800,
                             color: Colors.white,
                           ),
                         ),
-                        SizedBox(width: 7),
-                        Text(
+                        const SizedBox(width: 7),
+                        const Text(
                           'Poin',
                           style: TextStyle(
                             fontFamily: fontFamily,
@@ -362,9 +428,9 @@ class _BerandaKramaPageState extends State<BerandaKramaPage> {
 
                     const SizedBox(height: 3),
 
-                    const Text(
-                      '≈ Rp 25.000 / Voucher Pupuk Organik',
-                      style: TextStyle(
+                    Text(
+                      '≈ ${formatRupiah(_wargaState.currentPoints * 20)} / Voucher Pupuk Organik',
+                      style: const TextStyle(
                         fontFamily: fontFamily,
                         fontSize: 11,
                         color: Color(0xFFDCEBDD),
@@ -413,22 +479,25 @@ class _BerandaKramaPageState extends State<BerandaKramaPage> {
               color: Colors.black.withValues(alpha: 0.20),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Row(
+            child: Row(
               children: [
                 Expanded(
-                  child: _MetricItem(label: 'Total Setoran', value: '18 Kali'),
+                  child: _MetricItem(
+                    label: 'Total Setoran',
+                    value: '${_wargaState.depositCount} Kali',
+                  ),
                 ),
                 Expanded(
                   child: _MetricItem(
                     label: 'Berat Limbah',
-                    value: '64.5 kg',
+                    value: '${_wargaState.totalWeightKg} kg',
                     bordered: true,
                   ),
                 ),
                 Expanded(
                   child: _MetricItem(
                     label: 'Reduksi CO₂',
-                    value: '128 kg',
+                    value: '${_wargaState.co2ReducedKg} kg',
                     highlighted: true,
                   ),
                 ),
@@ -474,11 +543,11 @@ class _BerandaKramaPageState extends State<BerandaKramaPage> {
 
           const SizedBox(width: 12),
 
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'Menjelang Hari Raya Galungan 🌿',
                   style: TextStyle(
                     fontFamily: fontFamily,
@@ -488,9 +557,9 @@ class _BerandaKramaPageState extends State<BerandaKramaPage> {
                   ),
                 ),
 
-                SizedBox(height: 6),
+                const SizedBox(height: 6),
 
-                Text.rich(
+                const Text.rich(
                   TextSpan(
                     style: TextStyle(
                       fontFamily: fontFamily,
@@ -520,13 +589,13 @@ class _BerandaKramaPageState extends State<BerandaKramaPage> {
                   ),
                 ),
 
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
 
                 Row(
                   children: [
-                    Icon(Icons.warning, size: 14, color: Color(0xFFB45309)),
-                    SizedBox(width: 4),
-                    Text(
+                    const Icon(Icons.warning, size: 14, color: Color(0xFFB45309)),
+                    const SizedBox(width: 4),
+                    const Text(
                       'H-3 Galungan',
                       style: TextStyle(
                         fontFamily: fontFamily,
@@ -535,15 +604,18 @@ class _BerandaKramaPageState extends State<BerandaKramaPage> {
                         color: Color(0xFFB45309),
                       ),
                     ),
-                    SizedBox(width: 12),
-                    Text(
-                      'Baca SOP Penyetoran',
-                      style: TextStyle(
-                        fontFamily: fontFamily,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        decoration: TextDecoration.underline,
-                        color: Color(0xFF92400E),
+                    const SizedBox(width: 12),
+                    GestureDetector(
+                      onTap: _showSopDialog,
+                      child: const Text(
+                        'Baca SOP Penyetoran',
+                        style: TextStyle(
+                          fontFamily: fontFamily,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          decoration: TextDecoration.underline,
+                          color: Color(0xFF92400E),
+                        ),
                       ),
                     ),
                   ],
@@ -838,33 +910,33 @@ class _BerandaKramaPageState extends State<BerandaKramaPage> {
 
               const SizedBox(width: 12),
 
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Canang & Dupa Dingin',
+                      _wargaState.transactions.first['name'] as String,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontFamily: fontFamily,
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: textColor,
                       ),
                     ),
-                    SizedBox(height: 5),
+                    const SizedBox(height: 5),
                     Text(
-                      '4.2 kg • Balai Banjar Taman',
-                      style: TextStyle(
+                      _wargaState.transactions.first['location'] as String,
+                      style: const TextStyle(
                         fontFamily: fontFamily,
                         fontSize: 11,
                         color: textSecondary,
                       ),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
-                      'Kemarin, 16:30 WITA',
-                      style: TextStyle(
+                      _wargaState.transactions.first['date'] as String,
+                      style: const TextStyle(
                         fontFamily: fontFamily,
                         fontSize: 10,
                         color: outline,
@@ -880,7 +952,7 @@ class _BerandaKramaPageState extends State<BerandaKramaPage> {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   _pill(
-                    '+ 84 Poin',
+                    '${(_wargaState.transactions.first['points'] as int) > 0 ? '+ ' : ''}${_wargaState.transactions.first['points']} Poin',
                     backgroundColor: secondaryContainer,
                     textColor: const Color(0xFF072100),
                   ),

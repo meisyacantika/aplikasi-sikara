@@ -487,10 +487,14 @@ class _QuickActionTile extends StatelessWidget {
 }
 
 class RecentDepositsCard extends StatelessWidget {
+  final List<DepositItem>? deposits;
   final VoidCallback onSeeAllTap;
 
   const RecentDepositsCard({
-    super.key,required this.onSeeAllTap});
+    super.key,
+    this.deposits,
+    required this.onSeeAllTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -536,9 +540,12 @@ class RecentDepositsCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          for (int i = 0; i < adminRecentDeposits.length; i++) ...[
-            _DepositTile(item: adminRecentDeposits[i]),
-            if (i != adminRecentDeposits.length - 1) const SizedBox(height: 10),
+          for (int i = 0;
+              i < (deposits ?? adminRecentDeposits).length;
+              i++) ...[
+            _DepositTile(item: (deposits ?? adminRecentDeposits)[i]),
+            if (i != (deposits ?? adminRecentDeposits).length - 1)
+              const SizedBox(height: 10),
           ],
         ],
       ),

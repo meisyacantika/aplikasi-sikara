@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 
+import '../core/utils/formatters.dart';
 import 'beranda_krama_page.dart';
+import 'state/warga_state.dart';
 import 'widgets/warga_bottom_nav.dart';
 
 class ProfilKramaPage extends StatefulWidget {
   final bool showBottomNav;
   final ValueChanged<int>? onNavigateToTab;
+  final WargaSessionState? wargaState;
 
   const ProfilKramaPage({
     super.key,
     this.showBottomNav = true,
     this.onNavigateToTab,
+    this.wargaState,
   });
 
   @override
@@ -426,15 +430,31 @@ class _ProfilKramaPageState extends State<ProfilKramaPage> {
 
   // IMPACT STATISTICS
   Widget _impactSection() {
+    final points = widget.wargaState?.currentPoints ?? 1250;
+    final weight = widget.wargaState?.totalWeightKg ?? 64.5;
+    final co2 = widget.wargaState?.co2ReducedKg ?? 128;
+
     return Row(
       children: [
         Expanded(
-          child: _statCard(Icons.monetization_on, '1.250', 'Saldo Poin'),
+          child: _statCard(
+            Icons.monetization_on,
+            formatNumber(points),
+            'Saldo Poin',
+          ),
         ),
         const SizedBox(width: 8),
-        Expanded(child: _statCard(Icons.compost, '64.5 kg', 'Limbah Dikelola')),
+        Expanded(
+          child: _statCard(
+            Icons.compost,
+            '$weight kg',
+            'Limbah Dikelola',
+          ),
+        ),
         const SizedBox(width: 8),
-        Expanded(child: _statCard(Icons.eco, '128 kg', 'Reduksi Emisi')),
+        Expanded(
+          child: _statCard(Icons.eco, '$co2 kg', 'Reduksi Emisi'),
+        ),
       ],
     );
   }

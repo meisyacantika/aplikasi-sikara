@@ -6,12 +6,14 @@ import '../../../core/widgets/sikara_ui.dart';
 class StatusOrderCard extends StatelessWidget {
   final String orderNumber;
   final String timerText;
+  final bool isVerified;
   final VoidCallback onCopyTap;
 
   const StatusOrderCard({
     super.key,
     required this.orderNumber,
     required this.timerText,
+    this.isVerified = false,
     required this.onCopyTap,
   });
 
@@ -27,18 +29,30 @@ class StatusOrderCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: SikaraColors.dangerSoft,
+                  color: isVerified
+                      ? SikaraColors.pillHighlight
+                      : SikaraColors.dangerSoft,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.circle, size: 7, color: SikaraColors.danger),
-                    SizedBox(width: 6),
+                    Icon(
+                      isVerified ? Icons.check_circle : Icons.circle,
+                      size: isVerified ? 12 : 7,
+                      color: isVerified
+                          ? SikaraColors.primary
+                          : SikaraColors.danger,
+                    ),
+                    const SizedBox(width: 6),
                     Text(
-                      'Menunggu Pembayaran',
+                      isVerified
+                          ? 'Pembayaran Terverifikasi'
+                          : 'Menunggu Pembayaran',
                       style: TextStyle(
-                        color: SikaraColors.danger,
+                        color: isVerified
+                            ? SikaraColors.primary
+                            : SikaraColors.danger,
                         fontSize: 10.5,
                         fontWeight: FontWeight.w800,
                       ),
@@ -146,11 +160,13 @@ class StatusOrderCard extends StatelessWidget {
 }
 
 class QrisCard extends StatelessWidget {
+  final String mitraName;
   final VoidCallback onSaveTap;
   final VoidCallback onShareTap;
 
   const QrisCard({
     super.key,
+    this.mitraName = 'TPS3R Lestari Mandiri Ubud',
     required this.onSaveTap,
     required this.onShareTap,
   });
@@ -237,22 +253,22 @@ class QrisCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 11),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'TPS3R Lestari Mandiri Ubud',
+                        mitraName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: const TextStyle(
                           color: SikaraColors.neutral,
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      SizedBox(height: 2),
-                      Text(
+                      const SizedBox(height: 2),
+                      const Text(
                         'NMID: ID102003928192 • DLH Gianyar',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

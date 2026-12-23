@@ -4,6 +4,8 @@ import 'auth/login_page.dart';
 import 'auth/splash_screen.dart';
 import 'user_admin_desa/dashboard_admin.dart';
 import 'user_admin_desa/profil_admin.dart';
+import 'user_mitra_desa/beranda_mitra_page.dart';
+import 'user_mitra_desa/detail_penjemputan.dart';
 import 'user_warga_desa/beranda_krama_page.dart';
 
 void main() {
@@ -36,6 +38,8 @@ class SikaraApp extends StatelessWidget {
         '/dashboard-admin': (context) => const DashboardAdminPage(),
         '/profil-admin': (context) => const ProfilAdminPage(),
         '/beranda-krama': (context) => const BerandaKramaPage(),
+        '/beranda-mitra': (context) => const BerandaMitraPage(),
+        '/detail-penjemputan': (context) => const DetailPenjemputanPage(),
       },
     );
   }

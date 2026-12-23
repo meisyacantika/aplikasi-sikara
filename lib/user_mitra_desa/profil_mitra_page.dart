@@ -1,7 +1,21 @@
 import 'package:flutter/material.dart';
 
+import 'beranda_mitra_page.dart';
+import 'state/mitra_state.dart';
+import 'widgets/mitra_bottom_nav.dart';
+import 'widgets/mitra_header.dart';
+
 class ProfilMitraPage extends StatefulWidget {
-  const ProfilMitraPage({super.key});
+  final bool showBottomNav;
+  final ValueChanged<int>? onNavigateToTab;
+  final MitraSessionState? mitraState;
+
+  const ProfilMitraPage({
+    super.key,
+    this.showBottomNav = true,
+    this.onNavigateToTab,
+    this.mitraState,
+  });
 
   @override
   State<ProfilMitraPage> createState() => _ProfilMitraPageState();
@@ -10,17 +24,28 @@ class ProfilMitraPage extends StatefulWidget {
 class _ProfilMitraPageState extends State<ProfilMitraPage> {
   bool notifAktif = true;
 
-  static const Color primary = Color(0xFF103602);
-  static const Color primaryContainer = Color(0xFF274D16);
-  static const Color secondary = Color(0xFF2F6B0E);
-  static const Color secondaryContainer = Color(0xFFAFF589);
-  static const Color surface = Color(0xFFF1FCF3);
-  static const Color surfaceLow = Color(0xFFEBF7ED);
-  static const Color surfaceContainer = Color(0xFFE5F1E7);
-  static const Color textColor = Color(0xFF141E18);
-  static const Color textMuted = Color(0xFF43493D);
-  static const Color errorContainer = Color(0xFFFFDAD6);
-  static const Color errorText = Color(0xFF93000A);
+  static const Color primary = MitraColors.primary;
+  static const Color primaryContainer = MitraColors.primaryContainer;
+  static const Color secondary = MitraColors.secondary;
+  static const Color secondaryContainer = MitraColors.secondaryContainer;
+  static const Color surface = MitraColors.surface;
+  static const Color surfaceLow = MitraColors.surfaceLow;
+  static const Color surfaceContainer = MitraColors.surfaceContainer;
+  static const Color textColor = MitraColors.onSurface;
+  static const Color textMuted = MitraColors.muted;
+  static const Color errorContainer = MitraColors.errorContainer;
+  static const Color errorText = MitraColors.errorText;
+
+  void _handleTabTap(int index) {
+    if (widget.onNavigateToTab != null) {
+      widget.onNavigateToTab!(index);
+      return;
+    }
+    if (index == 4) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => BerandaMitraPage(initialTab: index)),
+    );
+  }
 
   void showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -100,7 +125,7 @@ class _ProfilMitraPageState extends State<ProfilMitraPage> {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: primaryContainer.withOpacity(0.05),
+              color: primaryContainer.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, 2),
             ),
@@ -191,7 +216,7 @@ class _ProfilMitraPageState extends State<ProfilMitraPage> {
                 notifAktif = value;
               });
             },
-            activeColor: Colors.white,
+            activeThumbColor: Colors.white,
             activeTrackColor: primaryContainer,
             inactiveThumbColor: Colors.white,
             inactiveTrackColor: const Color(0xFFDAE5DC),
@@ -201,78 +226,7 @@ class _ProfilMitraPageState extends State<ProfilMitraPage> {
     );
   }
 
-  Widget bottomItem({
-    required IconData icon,
-    required String label,
-    bool active = false,
-    String? badge,
-    VoidCallback? onTap,
-  }) {
-    return Expanded(
-      child: InkWell(
-        onTap: onTap ?? () => showMessage('Menu $label dipilih'),
-        child: SizedBox(
-          height: 56,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  if (active)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: secondaryContainer,
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                      child: Icon(icon, size: 20, color: primary),
-                    )
-                  else
-                    Icon(icon, size: 24, color: textMuted),
-                  if (badge != null)
-                    Positioned(
-                      top: -5,
-                      right: -8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 5,
-                          vertical: 1,
-                        ),
-                        decoration: BoxDecoration(
-                          color: primaryContainer,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          badge,
-                          style: const TextStyle(
-                            fontSize: 10,
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 3),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: active ? FontWeight.bold : FontWeight.w500,
-                  color: active ? primary : textMuted,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -283,72 +237,12 @@ class _ProfilMitraPageState extends State<ProfilMitraPage> {
         child: Column(
           children: [
             // HEADER
-            Container(
-              height: 64,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.95),
-                boxShadow: [
-                  BoxShadow(
-                    color: primaryContainer.withOpacity(0.06),
-                    blurRadius: 15,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: surfaceContainer,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.compost, color: primary, size: 23),
-                  ),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: secondaryContainer,
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(Icons.circle, size: 8, color: secondary),
-                        SizedBox(width: 5),
-                        Text(
-                          'Siap Angkut',
-                          style: TextStyle(
-                            color: secondary,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  IconButton(
-                    onPressed: () => showMessage('Tidak ada notifikasi baru'),
-                    icon: const Icon(
-                      Icons.notifications_none,
-                      color: textMuted,
-                      size: 25,
-                    ),
-                  ),
-                  const SizedBox(width: 4),
-                  const CircleAvatar(
-                    radius: 16,
-                    backgroundColor: surfaceContainer,
-                    child: Icon(Icons.person, color: primary, size: 20),
-                  ),
-                ],
-              ),
+            MitraHeaderBar(
+              leadingIcon: Icons.compost,
+              isOperationalActive: widget.mitraState?.isOpActive ?? true,
+              showNotificationDot: false,
+              onNotificationTap: () => showMessage('Tidak ada notifikasi baru'),
+              onProfileTap: () => _handleTabTap(4),
             ),
 
             // CONTENT
@@ -367,7 +261,7 @@ class _ProfilMitraPageState extends State<ProfilMitraPage> {
                         borderRadius: BorderRadius.circular(24),
                         boxShadow: [
                           BoxShadow(
-                            color: primaryContainer.withOpacity(0.07),
+                            color: primaryContainer.withValues(alpha: 0.07),
                             blurRadius: 16,
                             offset: const Offset(0, 4),
                           ),
@@ -547,7 +441,7 @@ class _ProfilMitraPageState extends State<ProfilMitraPage> {
                         borderRadius: BorderRadius.circular(24),
                         boxShadow: [
                           BoxShadow(
-                            color: primaryContainer.withOpacity(0.05),
+                            color: primaryContainer.withValues(alpha: 0.05),
                             blurRadius: 15,
                             offset: const Offset(0, 4),
                           ),
@@ -598,7 +492,11 @@ class _ProfilMitraPageState extends State<ProfilMitraPage> {
                                 TextButton(
                                   onPressed: () {
                                     Navigator.pop(context);
-                                    showMessage('Fitur logout belum terhubung');
+                                    Navigator.of(this.context)
+                                        .pushNamedAndRemoveUntil(
+                                      '/login',
+                                      (route) => false,
+                                    );
                                   },
                                   child: const Text(
                                     'Keluar',
@@ -641,44 +539,12 @@ class _ProfilMitraPageState extends State<ProfilMitraPage> {
               ),
             ),
 
-            // BOTTOM NAVIGATION
-            Container(
-              height: 68,
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.97),
-                boxShadow: [
-                  BoxShadow(
-                    color: primaryContainer.withOpacity(0.08),
-                    blurRadius: 20,
-                    offset: const Offset(0, -4),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  bottomItem(icon: Icons.home, label: 'Beranda'),
-                  bottomItem(
-                    icon: Icons.assignment,
-                    label: 'Permintaan',
-                    badge: '4',
-                  ),
-                  bottomItem(icon: Icons.event_available, label: 'Jadwal'),
-                  bottomItem(
-                    icon: Icons.account_balance_wallet,
-                    label: 'Saldo',
-                  ),
-                  bottomItem(
-                    icon: Icons.storefront,
-                    label: 'Profil',
-                    active: true,
-                  ),
-                ],
-              ),
-            ),
           ],
         ),
       ),
+      bottomNavigationBar: widget.showBottomNav
+          ? MitraBottomNavBar(selectedIndex: 4, onTap: _handleTabTap)
+          : null,
     );
   }
 }

@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 
 import 'beranda_krama_page.dart';
+import 'state/warga_state.dart';
 import 'widgets/warga_bottom_nav.dart';
 
 class SetorUpakaraPage extends StatefulWidget {
   final bool showBottomNav;
   final ValueChanged<int>? onNavigateToTab;
+  final WargaSessionState? wargaState;
 
   const SetorUpakaraPage({
     super.key,
     this.showBottomNav = true,
     this.onNavigateToTab,
+    this.wargaState,
   });
 
   @override
@@ -101,20 +104,45 @@ class _SetorUpakaraPageState extends State<SetorUpakaraPage> {
       return;
     }
 
+    final earnedPoints = totalPoints;
+    final categoryName = categories[selectedCategory]['name'] as String;
+    final weightValue = weight;
+    final weightKg = weight * multiplier;
+    final unitLabel = unit;
+
+    widget.wargaState?.recordDeposit(
+      categoryName: categoryName,
+      weightValue: weightValue,
+      unitLabel: unitLabel,
+      weightKg: weightKg,
+      points: earnedPoints,
+    );
+
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         icon: Icon(Icons.check_circle, color: secondary, size: 48),
         title: const Text('Setoran Berhasil Dicatat!'),
         content: Text(
-          'Estimasi perolehan Anda adalah +$totalPoints Poin Lestari.',
+          'Setoran di ${widget.wargaState?.activeDropPointName ?? 'Balai Banjar Taman'} tercatat.\n'
+          'Anda memperoleh +$earnedPoints Poin Lestari.',
           textAlign: TextAlign.center,
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('Selesai', style: TextStyle(color: secondary)),
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              _handleTabTap(3);
+            },
+            child: Text('Lihat Poin', style: TextStyle(color: secondary)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(
+              'Selesai',
+              style: TextStyle(color: primary, fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -215,7 +243,13 @@ class _SetorUpakaraPageState extends State<SetorUpakaraPage> {
           Stack(
             children: [
               IconButton(
-                onPressed: () {},
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Drop point buka hingga 18:00 WITA.'),
+                    ),
+                  );
+                },
                 icon: const Icon(Icons.notifications_outlined),
               ),
               Positioned(
@@ -356,11 +390,11 @@ class _SetorUpakaraPageState extends State<SetorUpakaraPage> {
             child: Icon(Icons.temple_hindu, color: secondary),
           ),
           const SizedBox(width: 10),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'Lokasi Penyetoran Aktif',
                   style: TextStyle(
                     color: Color(0xFF2F6B0E),
@@ -368,15 +402,19 @@ class _SetorUpakaraPageState extends State<SetorUpakaraPage> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                SizedBox(height: 3),
+                const SizedBox(height: 3),
                 Text(
-                  'Balai Banjar Taman',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  widget.wargaState?.activeDropPointName ??
+                      'Balai Banjar Taman',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
                 ),
-                SizedBox(height: 3),
+                const SizedBox(height: 3),
                 Text(
-                  'Petugas: I Made Wirata',
-                  style: TextStyle(fontSize: 11, color: Colors.black54),
+                  'Petugas: ${widget.wargaState?.activeDropPointOfficer ?? 'I Made Wirata'}',
+                  style: const TextStyle(fontSize: 11, color: Colors.black54),
                 ),
               ],
             ),
@@ -759,6 +797,7 @@ class _SetorUpakaraPageState extends State<SetorUpakaraPage> {
     return Scaffold(
       backgroundColor: background,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             buildHeader(),

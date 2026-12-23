@@ -348,11 +348,16 @@ class UrgentBannerCard extends StatelessWidget {
 }
 
 class MetricsGrid extends StatelessWidget {
-  const MetricsGrid({super.key});
+  final String monthlyWeightFormatted;
+
+  const MetricsGrid({
+    super.key,
+    this.monthlyWeightFormatted = '3.420',
+  });
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    return Column(
       children: [
         Row(
           children: [
@@ -364,13 +369,13 @@ class MetricsGrid extends StatelessWidget {
                 badgeText: '↗ +14%',
                 badgeBg: SikaraColors.tertiary,
                 badgeColor: SikaraColors.secondary,
-                mainValue: '3.420',
+                mainValue: monthlyWeightFormatted,
                 unitText: ' kg',
                 subtitle: 'Upakara Bulan Ini',
               ),
             ),
-            SizedBox(width: 12),
-            Expanded(
+            const SizedBox(width: 12),
+            const Expanded(
               child: _MetricCard(
                 icon: Icons.groups_rounded,
                 iconBg: SikaraColors.tertiary,
@@ -385,8 +390,8 @@ class MetricsGrid extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(height: 12),
-        Row(
+        const SizedBox(height: 12),
+        const Row(
           children: [
             Expanded(
               child: _MetricCard(
