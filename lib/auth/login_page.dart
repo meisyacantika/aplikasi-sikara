@@ -61,13 +61,20 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
-    // Mode demo untuk warga & mitra (belum diarahkan ke halaman lain).
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Mode demo: halaman untuk $_selectedEmail belum dihubungkan.',
-        ),
-      ),
+    if (_selectedEmail == 'wargadesa@gmail.com' &&
+        _selectedPassword == 'passwordwarga') {
+      Navigator.of(context).pushReplacementNamed('/beranda-krama');
+      return;
+    }
+
+    if (_emailPasswordMap[_selectedEmail] != _selectedPassword) {
+      _showMessage('Email atau password tidak sesuai.');
+      return;
+    }
+
+    // Mode demo untuk mitra (belum diarahkan ke halaman lain).
+    _showMessage(
+      'Mode demo: halaman untuk $_selectedEmail belum dihubungkan.',
     );
   }
 

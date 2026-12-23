@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'auth/login_page.dart';
 import 'auth/splash_screen.dart';
 import 'user_admin_desa/dashboard_admin.dart';
+import 'user_admin_desa/profil_admin.dart';
+import 'user_warga_desa/beranda_krama_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,6 +34,8 @@ class SikaraApp extends StatelessWidget {
       routes: {
         '/login': (context) => const LoginPage(),
         '/dashboard-admin': (context) => const DashboardAdminPage(),
+        '/profil-admin': (context) => const ProfilAdminPage(),
+        '/beranda-krama': (context) => const BerandaKramaPage(),
       },
     );
   }
