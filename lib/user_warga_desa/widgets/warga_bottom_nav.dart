@@ -80,8 +80,7 @@ class WargaBottomNavBar extends StatelessWidget {
                           shape: BoxShape.circle,
                           boxShadow: [
                             BoxShadow(
-                              color:
-                                  WargaColors.primary.withValues(alpha: 0.2),
+                              color: WargaColors.primary.withValues(alpha: 0.2),
                               blurRadius: 12,
                               offset: const Offset(0, 5),
                             ),

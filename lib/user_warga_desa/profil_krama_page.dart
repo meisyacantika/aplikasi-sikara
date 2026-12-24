@@ -4,6 +4,7 @@ import '../core/utils/formatters.dart';
 import 'beranda_krama_page.dart';
 import 'state/warga_state.dart';
 import 'widgets/warga_bottom_nav.dart';
+import 'widgets/warga_header_logo.dart';
 
 class ProfilKramaPage extends StatefulWidget {
   final bool showBottomNav;
@@ -182,24 +183,7 @@ class _ProfilKramaPageState extends State<ProfilKramaPage> {
           const SizedBox(height: 14),
           Row(
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: secondaryContainer.withValues(alpha: 0.5),
-                  shape: BoxShape.circle,
-                ),
-                child: const CircleAvatar(
-                  backgroundColor: primaryContainer,
-                  child: Text(
-                    'M',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
+              const WargaHeaderLogo(),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(

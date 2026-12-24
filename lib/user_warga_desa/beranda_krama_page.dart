@@ -7,6 +7,7 @@ import 'profil_krama_page.dart';
 import 'setor_upakara_page.dart';
 import 'state/warga_state.dart';
 import 'widgets/warga_bottom_nav.dart';
+import 'widgets/warga_header_logo.dart';
 
 class BerandaKramaPage extends StatefulWidget {
   final int initialTab;
@@ -191,26 +192,7 @@ class _BerandaKramaPageState extends State<BerandaKramaPage> {
       ),
       child: Row(
         children: [
-          GestureDetector(
-            onTap: () => _selectTab(4),
-            child: Container(
-              width: 44,
-              height: 44,
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: primaryContainer.withValues(alpha: 0.1),
-              ),
-              child: ClipOval(
-                child: Image.network(
-                  'https://lh3.googleusercontent.com/aida/AEtjO1UWqOGEr4seJnk7GbFjKojCi69CKVR9IjIc2ngCYaNRT9QJA-FKiXsWWybsTm3HsxeWL73vXx6rlVALCJx73l-pIsJp9yY_6-3UfWTUASp0FZZv-Imt0bWE1V3t2GPjj0iZn01GZbdUkE496ts-aCdVcoJZ-VnSy0u7RDbPJX-PeW1FWnmuHQRhnJX3JOzmxb1IZtEKtz20oOqWcFJ8WZ9ZcUMTB6FoCTlYmAcmPNyd8ceXUUgOn_GvdX_AGKd9R6LCOstChf8JKA',
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) =>
-                      const Icon(Icons.person, color: primary),
-                ),
-              ),
-            ),
-          ),
+          WargaHeaderLogo(onTap: () => _selectTab(4)),
 
           const SizedBox(width: 10),
 

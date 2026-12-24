@@ -159,7 +159,7 @@ class _JadwalPageState extends State<JadwalPage> {
   // HEADER
   Widget _buildHeader() {
     return MitraHeaderBar(
-      leadingIcon: Icons.compost,
+      leadingIcon: Icons.eco,
       isOperationalActive: widget.mitraState?.isOpActive ?? true,
       showNotificationDot: widget.mitraState?.showNewRequest ?? true,
       onNotificationTap: () =>
@@ -796,6 +796,4 @@ class _JadwalPageState extends State<JadwalPage> {
       ],
     );
   }
-
-
 }

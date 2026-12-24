@@ -226,8 +226,6 @@ class _ProfilMitraPageState extends State<ProfilMitraPage> {
     );
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -238,7 +236,7 @@ class _ProfilMitraPageState extends State<ProfilMitraPage> {
           children: [
             // HEADER
             MitraHeaderBar(
-              leadingIcon: Icons.compost,
+              leadingIcon: Icons.eco,
               isOperationalActive: widget.mitraState?.isOpActive ?? true,
               showNotificationDot: false,
               onNotificationTap: () => showMessage('Tidak ada notifikasi baru'),
@@ -280,7 +278,7 @@ class _ProfilMitraPageState extends State<ProfilMitraPage> {
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: const Icon(
-                                  Icons.compost,
+                                  Icons.eco,
                                   color: primary,
                                   size: 30,
                                 ),
@@ -492,8 +490,9 @@ class _ProfilMitraPageState extends State<ProfilMitraPage> {
                                 TextButton(
                                   onPressed: () {
                                     Navigator.pop(context);
-                                    Navigator.of(this.context)
-                                        .pushNamedAndRemoveUntil(
+                                    Navigator.of(
+                                      this.context,
+                                    ).pushNamedAndRemoveUntil(
                                       '/login',
                                       (route) => false,
                                     );
@@ -538,7 +537,6 @@ class _ProfilMitraPageState extends State<ProfilMitraPage> {
                 ),
               ),
             ),
-
           ],
         ),
       ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'beranda_krama_page.dart';
 import 'state/warga_state.dart';
 import 'widgets/warga_bottom_nav.dart';
+import 'widgets/warga_header_logo.dart';
 
 class SetorUpakaraPage extends StatefulWidget {
   final bool showBottomNav;
@@ -174,18 +175,7 @@ class _SetorUpakaraPageState extends State<SetorUpakaraPage> {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       child: Row(
         children: [
-          GestureDetector(
-            onTap: () => _handleTabTap(4),
-            child: Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: primary.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(Icons.person, color: primary, size: 28),
-            ),
-          ),
+          WargaHeaderLogo(onTap: () => _handleTabTap(4)),
           const SizedBox(width: 10),
           Expanded(
             child: Column(

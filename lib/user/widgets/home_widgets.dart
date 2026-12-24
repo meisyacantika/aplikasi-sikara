@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../user_warga_desa/widgets/warga_header_logo.dart';
+
 /// Palet warna halaman Beranda Krama/Warga.
 class HomeColors {
   HomeColors._();
@@ -22,11 +24,7 @@ class HomeHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        CircleAvatar(
-          radius: 22,
-          backgroundColor: HomeColors.surfaceContainer,
-          child: const Icon(Icons.person, color: HomeColors.primary, size: 27),
-        ),
+        const WargaHeaderLogo(),
         const SizedBox(width: 10),
         const Expanded(
           child: Column(
